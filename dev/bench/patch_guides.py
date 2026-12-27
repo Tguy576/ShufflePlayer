@@ -1,0 +1,31 @@
+import os; DEV=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); APP=os.path.dirname(DEV)
+def go(f, reps):
+    s=open(DEV+'/base/'+f,encoding='utf-8',newline='').read(); cr='\r\n' in s; s=s.replace('\r\n','\n')
+    for a,b in reps: assert s.count(a)==1,(f,s.count(a),a[:60]); s=s.replace(a,b)
+    open(APP+'/'+f,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if cr else s)
+go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.7 BETA is running.')])
+go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new12617">What's new in 1.26.1.7 BETA</h2>
+<ul>
+  <li><b>Loop part of a song:</b> the new <b>A–B</b> button next to ☆ on Now Playing. Place two spots in the editor, tap Finish, and that part plays in its own player until you tap <b>End Session</b>.</li>
+  <li><b>The session has its own speed</b>, from 0.01x to 10x, in hundredths.</li>
+  <li><b>The waveform slides with your finger</b> in the timeline editors instead of being drawn again for every movement.</li>
+  <li>The settings "A–B loop button" and "Folder for loose songs" are gone.</li>
+</ul>
+
+<h2 id="new12616">What's new in 1.26.1.6 BETA</h2>
+<ul>
+  <li><b>Fixed:</b> reopening the app in the middle of a song showed your spot for a moment, then went back to the beginning. (This came with 1.26.1.5.)</li>
+</ul>
+
+<h2 id="new12615">What's new in 1.26.1.5 BETA</h2>
+<ul>
+  <li><b>Faster everywhere.</b> Long song lists open, search and sort without the wait, and the app opens straight away when your PC is asleep or can't be reached.</li>
+  <li><b>Syncing when nothing changed is almost free.</b> The first download is faster too: three songs at a time.</li>
+  <li><b>Songs with an equalizer, volume leveling or cuts are ready sooner.</b> Going back with ⏮ or repeating a song uses the finished version instead of making it again. This needs iOS 16.4 or newer for the full speed; older iPhones work as before.</li>
+</ul>
+
+<h2 id="new12614">'''),
+ ('  <li><b>A–B loop</b>: turn on in Settings → Player. An <b>A–B</b> button appears on Now Playing. Each time you turn it on, you pick A, B, and whether to repeat or stop at B.</li>','  <li><b>A–B</b> (next to ☆ on Now Playing): loops part of a song. Slide the timeline to a spot and tap <b>Set</b>, do the same for the second spot, then tap <b>Finish</b>. The part plays in its own player, with a speed from 0.01x to 10x. <b>Edit placement</b> goes back to the editor; <b>End Session</b> goes back to the normal player.</li>'),
+ ("Appears when you change a library setting (loose-song folder, file types, port).","Appears when you change a library setting (file types, port)."),
+ ("<tr><td><b>Folder for loose songs</b></td><td>Songs dropped straight into the <code>music</code> folder (not inside a folder) are moved into this folder.</td></tr>\n","")])
+print('guides ok')

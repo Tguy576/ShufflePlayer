@@ -1,0 +1,6 @@
+return await Promise.race([(async()=>{const S=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<300&&(syncing||!st||lib.folders.length<10||!track||audio.readyState<1);i++)await S(100);backup=()=>{};pingPc=()=>{};sync=async()=>{};const o={ev:[]};window.__log=o;
+const real=lib.folders.find(f=>f.name==='Real');st.active=real.id;const f=st.folders[real.id];f.current=real.songs[0].id;f.position=30;st.skips={};st.settings.leveling=false;st.settings.eq={on:false,gains:Array(10).fill(0),preset:'x'};LP=null;writeLS('sp-log',[]);
+await loadCurrent(true);await S(2500);o.pos=posNow();startSession(track.sid,50,54);await S(2500);const t0=performance.now();
+for(const e of ['loadedmetadata','error','ended','pause','play','seeking','seeked','stalled'])audio.addEventListener(e,()=>o.ev.length<60&&o.ev.push([Math.round(performance.now()-t0),e,pieceOn,+(nat.currentTime.get.call(audio)).toFixed(2),audio.error&&audio.error.code+audio.error.message]));
+for(const v of [4,10]){o.ev.push('speed '+v);setLpSpeed(v,0);for(let i=0;i<8;i++){await S(500);o.ev.push([pieceOn,piece&&[piece.f,piece.reps,wavData.get(piece.url)&&wavData.get(piece.url).size],nat.playbackRate.get.call(audio),+posNow().toFixed(2)].join())}}
+o.log=readLS('sp-log');return o})(),new Promise(r=>setTimeout(()=>r({TIMEOUT:1,...window.__log}),40000))]);

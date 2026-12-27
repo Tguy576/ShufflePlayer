@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuffle Player – Setup Guide</title>
+<style>
+  :root { --bg:#fbfaf8; --text:#1d1d1f; --muted:#6b6b70; --line:#e6e3de; --accent:#d9474d; --code:#f1eee9; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141518; --text:#ececee; --muted:#9a9aa2; --line:#2a2b30; --accent:#ff6b70; --code:#1f2126; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font-size: 30px; line-height:1.2; margin: 0 0 6px; }
+  h2 { font-size: 21px; margin: 44px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 26px 0 6px; }
+  .lede { color: var(--muted); margin: 0 0 18px; }
+  code, kbd { font-family: ui-monospace, Consolas, monospace; font-size: .9em; background: var(--code); padding: 1px 6px; border-radius: 5px; overflow-wrap:anywhere; }
+  pre { background: var(--code); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 14px; }
+  pre code { background:none; padding:0; }
+  ol, ul { padding-left: 22px; } li { margin: 6px 0; }
+  .note { border-left: 4px solid var(--accent); padding: 8px 14px; margin: 16px 0; background: var(--code); border-radius: 0 8px 8px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; margin: 10px 0; }
+  td, th { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  nav { background: var(--code); border-radius: 10px; padding: 12px 18px; margin: 18px 0; }
+  nav ol { margin: 4px 0; } a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Shuffle Player: setup guide</h1>
+<p class="lede">Your own Spotify-style music app for iPhone. Every song is saved on the phone so it plays offline, in folders you name yourself, with a smart shuffle that resumes exactly where you left off. You manage the songs by dragging them onto a page on your PC.</p>
+
+<h2 style="border:0;margin-top:20px">How it works (read this first)</h2>
+<p>Apple won't let you install an app you wrote in Python or Java on an iPhone without a Mac and a $99/year account. So this is a <b>home-screen web app</b>. You open it once in Safari and tap "Add to Home Screen". After that it has its own icon, opens full screen, works offline, plays with the screen locked, and works with AirPods, Bluetooth speakers, car stereos (Bluetooth or AUX) and steering-wheel buttons.</p>
+<ul>
+  <li><b>Your iPhone holds the music.</b> Every song is downloaded into the app. Playing, the smart shuffle, and remembering the exact second you stopped at all happen on the phone, with no connection needed. Airplane mode, dead zones and the subway are all fine.</li>
+  <li><b>Your PC is the library</b> (the Python part). You add, remove and organise songs there by dragging and dropping, and you never touch MP3 files on the phone.</li>
+  <li><b>They sync.</b> Whenever the app is open and can reach your PC, it downloads songs you added, <b>deletes songs you removed</b>, and backs up your shuffle odds and timestamps to the PC.</li>
+</ul>
+<p><b>One requirement:</b> Apple only allows offline storage for apps opened from a secure <code>https://</code> address. The free app <b>Tailscale</b> gives your PC one (Part 5). As a bonus, it means the phone can sync with your PC from anywhere, not just on home Wi-Fi.</p>
+
+<nav><b>Contents</b>
+<ol>
+  <li><a href="#p1">Install Python on your PC</a></li>
+  <li><a href="#p2">Put the app files on your PC</a></li>
+  <li><a href="#p3">Start the server</a></li>
+  <li><a href="#p4">Make folders and add your songs</a></li>
+  <li><a href="#p5">Set up Tailscale (the secure address)</a></li>
+  <li><a href="#p6">Put the app on your iPhone</a></li>
+  <li><a href="#p7">Start the server automatically</a></li>
+  <li><a href="#laptop">Use the app on your Windows laptop too</a></li>
+  <li><a href="#p8">Everyday use</a></li>
+  <li><a href="#p9">Changing things</a></li>
+  <li><a href="#p10">Troubleshooting</a></li>
+</ol>
+<p style="margin:8px 0 0">Installing a new version later? Use the separate <b>Update guide</b> (UPDATE-GUIDE.html in the zip).</p></nav>
+
+<h2 id="p1">1. Install Python on your PC (one time, about 5 minutes)</h2>
+<ol>
+  <li>On your PC, go to <a href="https://www.python.org/downloads/">python.org/downloads</a> and click the big yellow <b>Download Python</b> button.</li>
+  <li>Open the downloaded installer.</li>
+  <li><b>Important:</b> on the first screen, tick <b>"Add python.exe to PATH"</b> at the bottom. Then click <b>Install Now</b>.</li>
+  <li>When it says "Setup was successful", click <b>Close</b>.</li>
+</ol>
+<p>To check it worked: press <kbd>Windows key</kbd>, type <code>cmd</code>, press Enter, type <code>python --version</code> and press Enter. You should see something like <code>Python 3.13.1</code>.</p>
+<div class="note">On a Mac instead of Windows: install Python the same way from python.org. Wherever this guide says "double-click start.bat", open Terminal, type <code>cd </code> (with a space), drag the ShufflePlayer folder into the window, press Enter, then run <code>pip3 install -r requirements.txt</code> once and <code>python3 server.py</code> each time.</div>
+
+<h2 id="p2">2. Put the app files on your PC</h2>
+<ol>
+  <li>On your PC, open this chat at <b>claude.ai</b> and download the newest <b>ShufflePlayer.zip</b>.</li>
+  <li>Right-click it → <b>Extract All…</b> → change the location to <code>C:\</code> → <b>Extract</b>. You now have <code>C:\ShufflePlayer</code>. You can put it anywhere you like; just don't leave it inside the zip.</li>
+</ol>
+<table>
+<tr><th>File / folder</th><th>What it is</th></tr>
+<tr><td><code>server.py</code></td><td>The Python library server: stores songs, handles uploads and removals, and syncs with your devices. You don't need to edit it. Every setting is in the app.</td></tr>
+<tr><td><code>start.bat</code></td><td>Double-click to start. It installs what it needs the first time.</td></tr>
+<tr><td><code>music\</code></td><td>Your songs. <b>Each folder inside it is a folder in the app</b>, e.g. <code>music\Gym Mix\</code>. Songs dropped loose into <code>music</code> are moved into "My Music". Each folder holds a hidden <code>.folder-id</code> file, which is how renames keep their history. Leave it alone.</td></tr>
+<tr><td><code>web\player.html</code></td><td>The iPhone app: Library, folders, player, offline storage, shuffle and sync.</td></tr>
+<tr><td><code>web\sw.js</code></td><td>Lets the app open with no connection.</td></tr>
+<tr><td><code>web\manage.html</code></td><td>The page you use on your PC to manage songs and folders.</td></tr>
+<tr><td><code>web\icon.png</code>, <code>web\manifest.json</code></td><td>The home-screen icon and app name.</td></tr>
+<tr><td><code>requirements.txt</code></td><td>The Python add-ons: Flask and Waitress (web server) and Mutagen (reads song lengths).</td></tr>
+<tr><td><code>device-backups\</code></td><td>Appears after the first sync. One backup per device (iPhone, laptop…) of its shuffle odds, timestamps, song names and settings. Used to restore them if you re-add the app.</td></tr>
+<tr><td><code>server-settings.json</code></td><td>Appears when you change a library setting (file types, port).</td></tr>
+<tr><td><code>UPDATE-GUIDE.html</code></td><td>Step-by-step instructions for installing a new version.</td></tr>
+<tr><td><code>library-data.json</code></td><td>Appears after the first run. Remembered song lengths. Safe to delete; it rebuilds itself.</td></tr>
+</table>
+
+<h2 id="p3">3. Start the server</h2>
+<ol>
+  <li>In <code>C:\ShufflePlayer</code>, double-click <b>start.bat</b>. A black window opens. The first time it spends a minute installing add-ons.</li>
+  <li>If Windows Firewall pops up asking about Python, tick <b>Private networks</b> and click <b>Allow access</b>.</li>
+  <li><b>Leave the window open</b> (you can minimise it). Closing it turns the library off. Your phone keeps playing everything it has already downloaded; it just can't sync until the window is back.</li>
+</ol>
+<div class="note">If Windows shows "Windows protected your PC", click <b>More info → Run anyway</b>. It's your own file.</div>
+
+<h2 id="p4">4. Make folders and add your songs</h2>
+<p>On your PC, open Chrome or Edge and go to <code>http://localhost:8080/manage</code>. Bookmark it.</p>
+<ol>
+  <li>Click <b>+ New folder</b> and name it, e.g. <i>Gym Mix</i>.</li>
+  <li>With that folder selected, select your MP3s in File Explorer (<kbd>Ctrl</kbd>+<kbd>A</kbd> selects everything in a folder) and drag them onto the box that says <b>Drag songs here</b>. Hundreds at once is fine. You can also click the box to pick files.</li>
+  <li>Repeat for as many folders as you like.</li>
+</ol>
+<p><b>Where songs are kept:</b> every song file is stored once in <b>All Songs</b> (<code>C:\ShufflePlayer\music\All Songs</code>). Your other folders don't hold copies; they point at songs in All Songs. So one song can be in many folders and still takes space only once, on the PC and on the phone. When you add a song to a folder, the app first checks whether it's already in All Songs (then it just adds it to the folder), then whether it's already in the folder (then nothing happens), and only then stores it.</p>
+<p><b>The File Explorer way works too:</b> make a folder inside <code>C:\ShufflePlayer\music</code> and copy MP3s into it. Next time the app syncs, the files are moved into All Songs and added to that folder. Folder names can't be the same, and capitals don't count ("Gym" and "gym" are the same name).</p>
+<p>A song's name in the app is its file name without ".mp3", so rename files the way you want them to show up, e.g. <code>Artist - Song Title.mp3</code>. MP3, M4A, AAC and WAV all work. If the same song is in two folders, it's only stored on the phone once.</p>
+
+<h2 id="p5">5. Set up Tailscale: the secure address (one time, about 10 minutes)</h2>
+<p>Tailscale makes a private, encrypted link between your phone and PC that only your own devices can use. It also gives your PC a secure <code>https://</code> address, which the iPhone requires before it will let the app store songs.</p>
+<ol>
+  <li><b>On your PC:</b> go to <a href="https://tailscale.com/download">tailscale.com/download</a>, install Tailscale for Windows and sign in (a Google, Microsoft or Apple account works).</li>
+  <li><b>On your iPhone:</b> install <b>Tailscale</b> from the App Store and sign in with the <b>same account</b>. Allow the VPN when asked, and turn the switch on.</li>
+  <li><b>Turn on HTTPS addresses:</b> on your PC, go to <a href="https://login.tailscale.com/admin/dns">login.tailscale.com/admin/dns</a>. Make sure <b>MagicDNS</b> is enabled. Then, under <b>HTTPS Certificates</b>, click <b>Enable HTTPS</b> and confirm.</li>
+  <li><b>Give the app its secure address:</b> on your PC press <kbd>Windows key</kbd>, type <code>cmd</code>, press Enter, and type exactly:
+<pre><code>tailscale serve --bg 8080</code></pre>
+  It prints an address like <code>https://my-pc.tail1a2b3c.ts.net/</code>. <b>Write it down. That's your app's address.</b> If it shows a link and says HTTPS isn't enabled, open the link, enable it, and run the command again.</li>
+</ol>
+<p>The <code>--bg</code> part makes it permanent. It keeps working after restarts, and you never need to run it again. (To ever turn it off: <code>tailscale serve reset</code>.)</p>
+
+<h2 id="p6">6. Put the app on your iPhone</h2>
+<ol>
+  <li>Make sure Tailscale is switched on in your iPhone and the black window is open on your PC.</li>
+  <li>Open <b>Safari</b> (it has to be Safari for this step) and type your address from Part 5, e.g. <code>https://my-pc.tail1a2b3c.ts.net</code>.</li>
+  <li>Tap <b>Share</b> (the square with an up arrow) → scroll down → <b>Add to Home Screen</b> → <b>Add</b>. If you had an older Shuffle icon from an <code>http://</code> address, delete that one.</li>
+  <li>Open the new <b>Shuffle</b> icon. Under "Your Library" it says <b>Downloading 1 of 250… keep the app open</b>. <b>Keep the app open and the screen on until it says "All 250 songs on this iPhone"</b>, because iOS pauses downloads when the app is closed or the phone locks. On home Wi-Fi it usually takes a few seconds per song. For a big library, plug the phone in and set <b>Settings → Display &amp; Brightness → Auto-Lock → Never</b> until it finishes, then set it back.</li>
+  <li>Tap a folder, then a song (or the big green ▶). You're done. Try airplane mode: it still plays.</li>
+</ol>
+<div class="note">The address in Safari must start with <b>https://</b> and end in <b>.ts.net</b>. If you use the <code>http://192.168…</code> address instead, the app works but streams from the PC with no offline mode, and ⚙ Settings shows a yellow warning.</div>
+
+<h3>Finding your way around the app</h3>
+<ul>
+  <li><b>Your Library</b>: all your folders. Under each name, in smaller text, is how many songs it has and its size (MB or GB). The folder that's playing is green. The grey line under the title shows the sync status (see Part 8). <b>⚙</b> opens Settings; <b>+</b> makes a new folder.</li>
+  <li><b>Tap a folder</b>: you see its name, then in smaller text the number of songs, size and total play time, then every song with its length. The playing song is green. A song showing <b>↓</b> instead of a length hasn't finished downloading.
+    <ul>
+      <li>Songs are listed <b>A–Z by the name you see</b>. Numbers sort naturally, so "Song 2" comes before "Song 10".</li>
+      <li>Tap a song to play it. After it, the folder carries on in smart shuffle.</li>
+      <li>Tap <b>⋯</b> next to a song → <b>Rename on this device</b> to give it a different name <b>only on this phone</b>. The file on your PC isn't touched. The list re-sorts straight away, and the new name shows in the player, on the lock screen and in your car. <b>Use the original name</b> undoes it. Renamed names are backed up to your PC. (If you rename the <i>file</i> on the PC later, the phone treats it as a new song and the phone-only name goes away.)</li>
+      <li>The big green <b>▶</b> plays the folder from exactly where you left <i>that</i> folder.</li>
+      <li><b>✎</b> renames the folder. This needs a connection to your PC.</li>
+    </ul></li>
+  <li><b>Mini player</b> (bottom bar): play/pause and a progress line. Tap it for the full player.</li>
+  <li><b>Now Playing</b>: drag the <b>slider</b> to jump anywhere in the song. <b>⏮</b> goes back a song (or restarts the song if you're more than 3 seconds in). <b>⏭</b> goes to the next shuffled song. <b>⌄</b> closes it.</li>
+  <li><b>App volume</b> (the slider under the play buttons on Now Playing): 0–200%, default 100%. It works on top of the EQ, volume leveling and your phone's volume, so you get extra range: above 100% is louder than the phone alone, and a limiter stops it crackling. Tap the % to go back to 100%. <b>On iPhone</b>, Apple doesn't let web apps change a playing song's volume, so the app builds your volume into each song, like the EQ. When you let go of the slider, the current song switches to the new volume within about a second (with a tiny blip), and every song after it plays at that volume, even with the screen locked. <b>On the laptop</b> it changes live as you drag.</li>
+  <li><b>Equalizer</b>: tap <b>EQ</b> (top right of Now Playing), or ⚙ → <b>Open the equalizer</b>. See <a href="#eq">the equalizer section</a>.</li>
+  <li><b>Settings (⚙)</b>: every setting, explained in <a href="#p9">Part 9</a>.</li>
+</ul>
+
+<h2 id="p7">7. Start the server automatically</h2>
+<p>The PC only needs to be on when you want changes to reach your phone, and for the first download. Making the server start with Windows saves you from remembering to start it:</p>
+<ol>
+  <li>In <code>C:\ShufflePlayer</code>, right-click <b>start.bat</b> → <b>Show more options</b> → <b>Create shortcut</b>.</li>
+  <li>Press <kbd>Windows</kbd>+<kbd>R</kbd>, type <code>shell:startup</code>, press Enter, and drag the shortcut into the folder that opens.</li>
+  <li>Optional: right-click the shortcut → <b>Properties</b> → <b>Run: Minimized</b> → <b>OK</b>.</li>
+</ol>
+<p>Tailscale starts with Windows by itself, and the <code>tailscale serve</code> setting is remembered.</p>
+
+<h2 id="laptop">7b. Use the app on your Windows laptop too</h2>
+<p>Yes, the same app runs on Windows in <b>Microsoft Edge</b> or <b>Google Chrome</b>, as its own window with a taskbar icon. Your keyboard's play/pause and next/previous keys work. Which steps you follow depends on whether the laptop is also the computer running the library.</p>
+<h3>If the laptop IS the computer running the library (the black window is on it)</h3>
+<ol>
+  <li>Make sure the server is running (start.bat).</li>
+  <li>Open <b>Edge</b> and go to <code>http://localhost:8080</code>.</li>
+  <li>Click <b>⋯</b> (top right) → <b>Apps</b> → <b>Install this site as an app</b> → <b>Install</b>. In Chrome: <b>⋮</b> → <b>Cast, save, and share</b> → <b>Install page as app</b>.</li>
+  <li>It opens in its own window. Right-click its taskbar icon → <b>Pin to taskbar</b>.</li>
+</ol>
+<p>Here the app plays songs straight from the music folder on the same drive. It does <b>not</b> download a second copy, since <i>Keep songs on this device</i> starts off on this computer. It works without internet, but the server window must be running.</p>
+<h3>If it's a different computer from the one running the library</h3>
+<ol>
+  <li>Install <b>Tailscale</b> on the laptop from <a href="https://tailscale.com/download">tailscale.com/download</a> and sign in with the <b>same account</b>.</li>
+  <li>Open Edge or Chrome and go to your <code>https://….ts.net</code> address (the same one the iPhone uses).</li>
+  <li>Install it as an app (step 3 above) and pin it to the taskbar.</li>
+  <li>Leave the app open while it downloads every song. After that it plays offline, just like the phone.</li>
+</ol>
+<h3>How the laptop and phone relate</h3>
+<ul>
+  <li>Both use the <b>same library and folders</b>, so adding or removing songs on the PC updates both.</li>
+  <li>Each device keeps <b>its own</b> shuffle odds, place in each folder, phone-only song names and settings. When you first install it, the laptop copies these from the device that synced most recently. After that they're independent.</li>
+  <li>Give each device a name in <b>⚙ → This device's name</b> so you can tell them apart on the PC's manage page (the <b>Chances and names shown from</b> menu).</li>
+</ul>
+
+<h3 id="eq">The equalizer</h3>
+<p>The equalizer lets you boost or cut 10 bands that together cover everything you can hear. Each slider is labelled with its frequency and what it mostly affects. <b>Tap a number (or "ⓘ Bands") for a plain-English explanation</b> of what that band controls and what boosting or cutting it does:</p>
+<table>
+<tr><th>Band</th><th>Mostly</th></tr>
+<tr><td>31 Hz</td><td>Sub-bass: rumble you feel (808s, deep kick). Phone speakers can't play it.</td></tr>
+<tr><td>62 Hz</td><td>Bass: kick-drum punch and bass weight. The main "bass boost" band.</td></tr>
+<tr><td>125 Hz</td><td>Upper bass: fullness and thickness. Too much is muddy.</td></tr>
+<tr><td>250 Hz</td><td>Warmth: body of voices and guitars. Too much is muddy.</td></tr>
+<tr><td>500 Hz</td><td>Mids: core of instruments. Too much sounds boxy.</td></tr>
+<tr><td>1 kHz</td><td>Vocals: brings voices forward. Too much sounds nasal.</td></tr>
+<tr><td>2 kHz</td><td>Vocal clarity: words, guitar bite, snare crack. Too much is harsh.</td></tr>
+<tr><td>4 kHz</td><td>Presence and definition. Too much is tinny, with sharp "s" sounds.</td></tr>
+<tr><td>8 kHz</td><td>Treble: cymbals, hi-hats, crispness. Cut if it's hissy.</td></tr>
+<tr><td>16 kHz</td><td>Air: shimmer at the very top. Subtle.</td></tr>
+</table>
+<ol>
+  <li>Open it (tap <b>EQ</b> on Now Playing) and turn on the <b>switch at the top right</b>. It starts off.</li>
+  <li>Drag a slider <b>up to boost</b> (up to <b>+20 dB</b>, ten times louder) or <b>down to cut</b> (down to <b>−40 dB</b>, 1%, practically gone). The middle line is 0 dB, meaning no change. It snaps to 0 easily.</li>
+  <li>Above each slider is its <b>measurement</b>: the change in dB, and its volume as a percentage (100% = unchanged).</li>
+  <li><b>Reset</b> under a slider resets just that band. <b>Reset all to 0 dB</b> flattens everything.</li>
+  <li>The graph at the top shows the music's sound <b>live</b>, bass on the left and treble on the right.</li>
+</ol>
+<p><b>While sliding or when you let go:</b> ⚙ → <b>Apply slider changes</b>.</p>
+<p><b>Saved presets:</b> tap <b>Save as…</b>, or go to ⚙ → <b>📁 Saved EQ presets</b> → <b>Save the current EQ as a new preset</b>, and name it. Tap a preset to use it. Tap <b>⋯</b> to rename it, replace it with the current EQ, or delete it. <b>Flat</b> is always there. Presets are kept per device and backed up to your PC.</p>
+<h3>It works with the screen locked: here's how</h3>
+<p>iOS mutes live sound processing in web apps whenever they're not on screen. So the app <b>processes each song once before it plays</b>: it applies your EQ (and volume leveling) and plays the result like a normal song, which keeps going with the screen locked or in other apps. The next song is processed ahead of time, so there's no gap between songs.</p>
+<ul>
+  <li><b>While the equalizer screen is open</b>, you hear a live version instead, so the sliders respond instantly.</li>
+  <li><b>When you close the equalizer</b> (or leave the app), it switches to the processed song with your new settings, at the same spot. You may hear a tiny blip.</li>
+  <li>Changing a preset from Settings processes the current song again, at the same spot.</li>
+  <li>If iOS ever holds up the processing while the phone is locked, the next song still starts on time. It plays without your EQ for a moment and switches to your EQ within its first 15 seconds once it's ready. If that takes longer, that one song plays as normal and the next is back to your EQ. Music never stops waiting for it.</li>
+  <li>Processing takes about a second per song. Recordings longer than 20 minutes (e.g. hour-long mixes) play without EQ or leveling, because they're too big to process on a phone.</li>
+</ul>
+
+<h3 id="level">Even out song volumes</h3>
+<p>Turn on ⚙ → <b>Sound</b> → <b>Even out song volumes</b> so every song plays at about the same loudness. The app measures each song's average loudness (ignoring silence) and turns loud songs down and quiet songs up, with a limiter so boosted songs don't crackle. Now Playing shows the change for each song, e.g. "Volume leveling: −4.5 dB".</p>
+<ul>
+  <li><b>Leveled loudness</b> (Quiet / Normal / Loud) sets the level everything is brought to. Most songs end up a bit quieter than before, so turn your phone volume up a notch.</li>
+  <li>A song is never raised by more than 12 dB or lowered by more than 15 dB, so extremely quiet recordings stay a little quieter, without distortion.</li>
+  <li>It works on its own or together with the equalizer, and also with the screen locked.</li>
+</ul>
+
+<h2 id="p8">8. Everyday use</h2>
+<h3>Adding and removing songs</h3>
+<ol>
+  <li>On your PC, go to <code>http://localhost:8080/manage</code>, click a folder, and drag songs in. To remove songs, tick them → <b>Remove selected</b>.</li>
+  <li>Open the app on your phone while it can reach your PC (at home, or anywhere with signal and Tailscale on). It checks for changes when it opens and every 2 minutes while open. Or tap <b>⚙ → Sync now</b>.</li>
+  <li>New songs download. <b>Removed songs are deleted from the phone automatically</b>, freeing the space. Keep the app open until the status line says <b>All … songs on this iPhone</b>.</li>
+</ol>
+<p>The manage page shows an <b>On iPhone</b> column (✓ or "not yet") and when the phone last synced, so you can check from the PC that a sync happened.</p>
+<h3>Sorting songs and folders</h3>
+<ul>
+  <li><b>Folders</b>: tap <b>Sort: … ▾</b> under "Your Library" to sort by A–Z, Z–A, most or fewest songs, largest, longest total time, recently played, or <b>Custom order</b>.</li>
+  <li><b>Songs</b>: inside a folder, tap <b>Sort: … ▾</b> to sort by A–Z, Z–A, shortest or longest, highest or lowest chance, newest or oldest added, most or least played, recently played, or <b>Custom order</b>. Each folder remembers its own sort.</li>
+  <li><b>Custom order</b> starts A–Z. Drag the <b>≡</b> handle on any row up or down to move it. It's saved, and kept after you close the app.</li>
+</ul>
+<h3>Play modes</h3>
+<p>Inside a folder, tap the mode next to the big play button (it starts as <b>⇄ Smart shuffle ▾</b>). You can also tap it on Now Playing. Each folder remembers its own mode.</p>
+<table>
+<tr><th>Mode</th><th>What it does</th></tr>
+<tr><td>⇄ Smart shuffle</td><td>The original: songs that played recently are less likely. Permanent chances apply.</td></tr>
+<tr><td>🔀 Shuffle all once</td><td>Every song plays once, in random order, before any song repeats. Then a new round starts.</td></tr>
+<tr><td>🎲 Random</td><td>Every song has the same chance every time (never the same song twice in a row). Permanent chances apply.</td></tr>
+<tr><td>⇣ In order</td><td>Top to bottom in the order shown (your sort or custom order), then starts over. For bottom-to-top, sort Z–A or drag your custom order.</td></tr>
+<tr><td>🔂 Repeat song</td><td>Plays the current song again and again. ⏭ still moves on to another song.</td></tr>
+</table>
+<h3>Permanent chances</h3>
+<p>Tap <b>⋯</b> next to a song → <b>Set a permanent chance</b>, and enter a percentage (e.g. 5). That song then always has exactly that chance to play next, even right after it has played. All the other songs share what's left. A 📌 marks pinned songs. All the pins in a folder can add up to 100% at most. To change or remove a pin, use the same ⋯ menu. Pins apply in Smart shuffle and Random.</p>
+<h3>Reset chances</h3>
+<p>Inside a folder, tap <b>↺ Reset chances</b> to give every song the same chance again, as if nothing had played. You're asked twice. The first time, "Yes, continue" is on the <b>left</b>. The second time, "Are you sure?", the "Yes, reset" button is on the <b>right</b>, so you can't reset by double-tapping. Permanent chances are kept.</p>
+<h3>Folder icons</h3>
+<ul>
+  <li><b>On the phone:</b> open a folder and tap <b>🖼 Add icon</b> (or <b>Change icon</b>) above the play mode. Pick a picture and it's cropped to a square automatically. To remove it, tap Change icon → Remove the icon.</li>
+  <li><b>On the PC:</b> on the manage page, open a folder and click <b>Add icon</b> / <b>Change icon</b> / <b>Remove icon</b>.</li>
+  <li>Icons sync both ways and work offline. A change made offline on the phone is sent to the PC at the next sync. The icon shows on the folder list, the folder page, the mini player, Now Playing and the lock screen. It's saved as a hidden file in the folder on your PC.</li>
+</ul>
+
+<h3>Admin: adding and deleting songs on the iPhone</h3>
+<p>Tap <b>Admin</b> at the top of Your Library. Pick a folder, then:</p>
+<ul>
+  <li><b>＋ Add songs</b> opens the Files app. Pick one or more songs and they're added to that folder right away. They play offline immediately and go to your PC at the next sync (straight away if connected).</li>
+  <li><b>🗑</b> next to a song deletes it, after <b>two confirmations</b> that both name the song: "Delete this song?" and then "Are you sure? … Yes, delete <i>song name</i>". It's deleted from the phone at once and from your PC straight away if connected, otherwise at the next sync. Cancel at either step keeps it.</li>
+  <li>The top line shows anything still waiting to reach your PC, e.g. "1 added song waiting to go to your PC".</li>
+</ul>
+<h3>How syncing decides what to keep</h3>
+<ul>
+  <li><b>The first sync after the phone connects</b> (opening the app, or coming back in range of your PC): first, songs added on either side are copied to the other. That includes songs the phone has that went missing from the PC while it wasn't connected, which get put back. <b>Then</b> songs you deleted on the phone are deleted on the PC.</li>
+  <li><b>Every later sync while connected:</b> the PC is in charge. Songs you add on the PC download to the phone, and songs you remove on the PC are removed from the phone.</li>
+  <li>So: to delete a song <b>everywhere</b>, use <b>Admin</b> on the phone. Removing a song on the PC sticks only if your phone is connected at the time. Otherwise the phone puts it back when it next connects.</li>
+  <li>Renaming a song's file or moving it to another folder on the PC is recognised as the same song, so it doesn't come back as a duplicate.</li>
+  <li>The laptop app (on the PC itself) doesn't keep its own copies, so it never puts songs back.</li>
+</ul>
+
+<h3>Organising folders</h3>
+<ul>
+  <li><b>New folder:</b> <b>+ New folder</b> on the manage page, or <b>+</b> in the app.</li>
+  <li><b>Rename:</b> ✎ in the app, <b>Rename folder</b> on the manage page, or rename it in File Explorer. All three keep that folder's shuffle odds and timestamp.</li>
+  <li><b>Move a song to another folder:</b> drag it between folders inside <code>music</code> in File Explorer. It isn't downloaded again.</li>
+  <li><b>Delete a folder:</b> <b>Delete folder</b> on the manage page. It deletes the songs on the PC, and on the phone at the next sync.</li>
+</ul>
+<h3>The sync status line (under "Your Library")</h3>
+<table>
+<tr><th>It says</th><th>Meaning</th></tr>
+<tr><td>All 250 songs on this iPhone · synced 3 min ago</td><td>Everything is downloaded and up to date.</td></tr>
+<tr><td>Downloading 12 of 40… keep the app open</td><td>New songs are coming in. Leave the app open with the screen on.</td></tr>
+<tr><td>Offline · 250 of 250 songs on this iPhone</td><td>It can't reach your PC right now. Everything downloaded plays normally.</td></tr>
+<tr><td>Offline · 210 of 250 songs on this iPhone</td><td>Offline, with some songs not downloaded yet. Shuffle only picks the ones that are.</td></tr>
+</table>
+<h3>How the shuffle works</h3>
+<p><b>Each folder shuffles separately.</b> Every song has a score, and at the start all are equal. Each time a song plays, its score drops to <b>0</b> (0% chance to play next) and every other song in the folder goes up by 1. A song's chance is its score ÷ the total, so it keeps rising the longer the song goes unplayed, and it scales with the folder's size by itself. In testing with 50 songs over 3,000 plays, a song never played twice in a row, about 1 in 180 came back within 5 songs, and every song got played about equally. Tapping a song in the list also counts as playing it.</p>
+<h3>Resuming exactly where you left off</h3>
+<p>The phone saves your position every 2 seconds and the moment you pause, lock or close the app. Every folder remembers its own song and second. The phone also backs this up to your PC when it syncs. If you ever delete and re-add the app, it restores your odds and spots from that backup (and downloads the songs again).</p>
+<h3>Pausing and resuming with AirPods, headphones or the lock screen</h3>
+<p>iOS has a known bug with home-screen web apps: once music is paused in the background, iOS freezes the app after a few seconds, and Play on your AirPods or lock screen can't wake it. To get around it, <b>pausing doesn't really stop the app</b>. It quietly plays silence to stay awake, keeping your song and exact spot, so pressing Play, even hours later, carries on right away.</p>
+<ul>
+  <li>How long it stays ready is ⚙ → <b>Stay ready after pausing</b> (default 4 hours). After that it stops for real to save battery, and you'll need to open the app to continue. Staying ready uses a little battery, about as much as playing quiet music.</li>
+  <li>While paused like this, iOS may still show the lock-screen button as "playing". Pressing it (or your AirPods) still resumes your song.</li>
+  <li>This also covers times <b>iOS pauses the music on its own</b> while the phone is locked, e.g. when you take your AirPods out (automatic ear detection), when Siri or another app plays sound, or during a call. Afterwards, press Play on your AirPods or lock screen to continue. Those iOS pauses are the most likely cause of a song "randomly" pausing. If you take an AirPod out and it keeps pausing, that's ear detection: Settings → Bluetooth → ⓘ next to your AirPods → Automatic Ear Detection.</li>
+  <li>Playing another app's music (Spotify, YouTube…) takes over and ends this, as with any music app.</li>
+</ul>
+
+<h3>If the sound ever cuts out by itself</h3>
+<p>Rarely, iOS cuts the sound of a home-screen web app while it still says "playing", for example when a notification or Siri interrupts audio, or when the phone is low on memory. The app now watches for this and fixes it itself, usually within a few seconds, by doing the pause-and-play you'd otherwise do by hand:</p>
+<ul>
+  <li>If iOS reports that it interrupted the sound, the app restarts playback when the interruption ends.</li>
+  <li>If the song gets stuck, the app nudges it, then reloads it at the same spot. It never pauses to do this, because iOS often won't start again after a pause in the background. If iOS still refuses while the phone is locked, the song continues by itself as soon as you open the app.</li>
+  <li>The next song starts a split second before the current one ends, so there's never a silent gap for iOS to stop the music in. (At most the last half-second of a song, usually silence, is skipped.)</li>
+  <li>On the laptop, any stutter (the player having to wait for the song) is listed in the same log, so if you hear one you can see when it happened.</li>
+  <li>Preparing songs with your EQ now happens one song at a time, and isn't repeated needlessly, to keep memory use low.</li>
+</ul>
+<p>Every fix is listed under ⚙ → <b>About</b> → <b>Playback fixes</b>, with the time, song and spot. If you ever still have to fix it by hand, check that list. It shows whether the app noticed, which helps track down the cause.</p>
+
+<h3>Storage</h3>
+<p>Songs take the same space on the phone as on the PC (roughly 3–10 MB each). <b>⚙ Settings</b> shows the total. iOS lets a home-screen app use a large share of free space, and the app asks iOS to keep its downloads. If your iPhone ever gets critically full, iOS might clear them; the app simply downloads them again at the next sync.</p>
+<div class="note"><b>Deleting the Shuffle icon from your home screen deletes its downloaded songs</b> (your PC copies and the odds backup are safe). Re-adding it downloads everything again.</div>
+
+
+<h2 id="new12617">What's new in 1.26.1.7 BETA</h2>
+<ul>
+  <li><b>Loop part of a song:</b> the new <b>A–B</b> button next to ☆ on Now Playing. Place two spots in the editor, tap Finish, and that part plays in its own player until you tap <b>End Session</b>.</li>
+  <li><b>The session has its own speed</b>, from 0.01x to 10x, in hundredths.</li>
+  <li><b>The waveform slides with your finger</b> in the timeline editors instead of being drawn again for every movement.</li>
+  <li>The settings "A–B loop button" and "Folder for loose songs" are gone.</li>
+</ul>
+
+<h2 id="new12616">What's new in 1.26.1.6 BETA</h2>
+<ul>
+  <li><b>Fixed:</b> reopening the app in the middle of a song showed your spot for a moment, then went back to the beginning. (This came with 1.26.1.5.)</li>
+</ul>
+
+<h2 id="new12615">What's new in 1.26.1.5 BETA</h2>
+<ul>
+  <li><b>Faster everywhere.</b> Long song lists open, search and sort without the wait, and the app opens straight away when your PC is asleep or can't be reached.</li>
+  <li><b>Syncing when nothing changed is almost free.</b> The first download is faster too: three songs at a time.</li>
+  <li><b>Songs with an equalizer, volume leveling or cuts are ready sooner.</b> Going back with ⏮ or repeating a song uses the finished version instead of making it again. This needs iOS 16.4 or newer for the full speed; older iPhones work as before.</li>
+</ul>
+
+<h2 id="new12614">What's new in 1.26.1.4 BETA</h2>
+<ul>
+  <li><b>Music keeps playing when you leave the app from an equalizer</b> (normal or advanced) on the iPhone. It used to stop, and stayed stopped when you came back.</li>
+  <li><b>Renaming a song on the iPhone no longer stops it.</b> The same goes for every other pop-up in the app: if the song was playing before, it plays on after. If you had paused it, it stays paused.</li>
+</ul>
+
+<h2 id="new12613">What's new in 1.26.1.3 BETA</h2>
+<ul>
+  <li><b>The advanced equalizer looks like the normal one:</b> a column per part (Vocals, Bass, Drums, Piano, Guitar, Synth, Strings, Wind) with the same up-and-down slider, 0 dB in the middle, and the change shown on top in dB and as a volume %. All the way down reads <b>Muted</b>. Under each column: the part's name (tap it for its own equalizer), its colour, its frequency range, <b>S</b>, <b>⏻</b> and Reset. ⓘ How it works explains it all.</li>
+</ul>
+
+<h2 id="new12612">What's new in 1.26.1.2 BETA</h2>
+<ul>
+  <li><b>Search in Admin:</b> a search box above the song list. Songs whose shown name matches come first; songs that only match by their file name come after all of those, with the file name shown in your highlight colour.</li>
+  <li><b>Smaller ⋯ menu:</b> the song menu no longer covers the screen. It opens where the mini player is, a quarter of the screen tall, with the same rounded corners. Scroll it for more, or use the small search bar at the top (press Enter to run the first match). The search bar and ✕ stay at the top while you scroll; tapping outside closes it too.</li>
+</ul>
+
+<h2 id="new12611">What's new in 1.26.1.1 BETA</h2>
+<ul>
+  <li><b>⏭ retraces your steps:</b> after going back with ⏮, ⏭ plays the songs you went back through, in exactly the same order, before picking anything new. It works up to 1,000 songs back. Playing a different song (tapping one, for example) starts a new path from there.</li>
+</ul>
+
+<h2 id="new1261">What's new in 1.26.1 BETA</h2>
+<p><b>New version numbers.</b> From now on versions read like <b>1.26.1</b>: Shuffle Player <b>1</b>, the year (20<b>26</b>), then a number that goes up with each big update (or a lot of small ones). Small updates add a fourth number, like 1.26.1.1. This is the first BETA; every version before it is ALPHA.</p>
+<ul>
+  <li><b>＋ Add songs mini screen</b>, the same everywhere you can add a song (Admin, a folder's <b>＋ Add new song</b>, and the main menu's <b>＋ Add to folders</b>), all in your highlight colour. On the PC, drag and drop song files onto it. <b>📄 Choose files</b> picks songs; <b>📁 Import folder</b> picks a whole folder on the PC (its song files only), and opens the normal file chooser on a phone.</li>
+  <li><b>＋ Add to folders</b> (main menu): after the songs are added, tick which folders they go in. All Songs is always ticked.</li>
+  <li><b>🔁 Replace audio</b> (a song's ⋯ menu): swap in a new audio file. The song keeps its name, lyrics, folders, star, chances and settings. Needs your PC to be reachable, since it changes the file there.</li>
+  <li><b>Songs on the main menu:</b> tap <b>Songs</b> next to the search bar to list every song, in All Songs' order, without leaving the main menu. Tapping the All Songs folder still opens it like any folder.</li>
+  <li><b>Menus stay put:</b> while a menu or full screen is open (Settings, Admin, Now Playing…), swiping or scrolling never moves the page behind it. A swipe gesture takes over the touch, so swiping up on the mini player no longer scrolls the song list, and double-tapping no longer zooms.</li>
+  <li><b>The ✕ follows you:</b> in Settings and every other scrolling menu, the ✕ (and Settings' search bar, just under it) stay at the top while you scroll.</li>
+</ul>
+
+<h2 id="new1212221">What's new in 2026.12.22.1 ALPHA</h2>
+<ul>
+  <li><b>Never the same song twice in a row</b>, in every shuffle mode (Repeat still repeats, on purpose). The playing song has 0% for the next pick only; its own chance is untouched and comes back as soon as another song plays. With "Picking a song counts as playing" off, a song you tap can't come straight back, and keeps its chance for later.</li>
+</ul>
+
+<h2 id="new121222">What's new in 2026.12.22 ALPHA</h2>
+<ul>
+  <li><b>The advanced equalizer changes the sound as you slide</b>, like the normal one: no more restarting at 0:00 or jumping. The finished version with your settings is swapped in at the same spot when you close the screen.</li>
+  <li><b>Fixed:</b> changing a sound setting twice quickly could send the song back to 0:00 (or leave it paused).</li>
+  <li><b>Parts studio:</b> ⏻ and S switch instantly, and sliders respond more smoothly.</li>
+  <li><b>Settings search understands more words:</b> every setting has extra keywords, so "volume" finds the equalizers, "battery" finds Keep the screen on, "karaoke" finds the advanced equalizer, and so on.</li>
+</ul>
+
+<h2 id="new1212202">What's new in 2026.12.20.2 ALPHA</h2>
+<ul>
+  <li><b>Exports share the original's lyrics.</b> A song exported from the parts studio uses the lyrics of the song it was made from: one lyrics file, so editing either changes both, and the 🎤 mic shows on both.</li>
+  <li><b>The AI gets the song with your cuts.</b> Separate parts now sends the song with your ✂ Skip parts already applied, so the export is the cut version. Lyric times are converted automatically for the shorter export. If you change a song's cuts after separating it, the studio says so and offers <b>Separate again</b>.</li>
+  <li><b>Export names:</b> by default the export is called the song's name (the one you set, if you renamed it) followed by "(edited)". You can still type another name.</li>
+  <li><b>Fixed:</b> a brand-new device now gets lyrics at its first sync, not up to 2 minutes later.</li>
+</ul>
+
+<h2 id="new1212201">What's new in 2026.12.20.1 ALPHA</h2>
+<ul>
+  <li><b>Fixed: "Install the AI" failed on Python 3.15</b> with "Failed building wheel for sphn" / "link.exe not found". Update, restart the server, and click <b>Install the AI (one time)</b> again. What already downloaded is reused, so it's quicker the second time.</li>
+</ul>
+
+<h2 id="new121220">What's new in 2026.12.20 ALPHA</h2>
+<ul>
+  <li><b>Advanced equalizer switch on the equalizer itself:</b> the normal equalizer has an "Advanced equalizer" switch at the top, and the advanced one's switch (top right) takes you back. No need to go through Settings.</li>
+  <li><b>Separating a song with the AI, step by step</b> (on your PC):
+    <ol>
+      <li>On the PC, open Shuffle Player in Brave (<code>localhost:8080</code>, or your Tailscale address; any computer browser works now).</li>
+      <li>Play the song, open the equalizer, switch on Advanced equalizer, and click <b>Separate with AI</b> at the top. (Or click ⋯ next to any song → <b>🎛 Separate parts</b>.)</li>
+      <li>The first time only: click <b>Install the AI (one time)</b> and wait until it finishes (5–20 minutes, about 1–2 GB; keep the black window open).</li>
+      <li>Click <b>Separate parts</b> and wait about 1–4 minutes.</li>
+      <li>Use the sliders, ⏻ and S on each part, then <b>⤓ Export…</b>, tick the parts to keep, and Export. The new song appears in <b>Exports</b> on the PC and the iPhone.</li>
+    </ol>
+    On the iPhone the button says <b>How?</b> and explains this, because the AI runs on the PC.</li>
+</ul>
+
+<h2 id="new1212183">What's new in 2026.12.18.3 ALPHA</h2>
+<ul>
+  <li>The mini player's <b>⋮</b> moved to the right end, after ⏭.</li>
+</ul>
+
+<h2 id="new1212182">What's new in 2026.12.18.2 ALPHA</h2>
+<ul>
+  <li><b>↺10 / ↻10 on Now Playing:</b> next to play/pause, with previous and next song outside them, like the lyrics screen.</li>
+</ul>
+
+<h2 id="new1212181">What's new in 2026.12.18.1 ALPHA</h2>
+<ul>
+  <li><b>⋮ for the playing song:</b> on the mini player (right of ⏭) and on Now Playing (right end of the Smart shuffle row). It opens the same menu as ⋯ next to each song (rename, lyrics, skip parts, sound for this song and the rest), for the song that's playing.</li>
+</ul>
+
+<h2 id="new121218">What's new in 2026.12.18 ALPHA</h2>
+<ul>
+  <li><b>Space bar plays and pauses</b> on the PC: in the lyrics timing editor, the Skip parts editor and the parts studio it controls that screen; everywhere else it controls the song.</li>
+  <li><b>Advanced equalizer:</b> play/pause, previous, next and a position bar at the bottom, so you can listen while you adjust.</li>
+  <li><b>Lyrics screen:</b> drag the bar to move through the song (times shown under it), and ↺10 / ↻10 next to play/pause, with previous and next song outside them.</li>
+  <li><b>Timing editor markers:</b> a marker's line now only runs over the waveform, so the time ruler above is free for scrolling. Drag the round handle under a marker to move it; tap a marker to select it; drag anywhere else to scroll.</li>
+  <li><b>Skip parts → ⤳ Teleport</b> (on/off, remembered): scrolling into a cut part jumps straight to its other side, from either direction, so long cuts don't have to be scrolled through.</li>
+</ul>
+
+<h2 id="new121217">What's new in 2026.12.17 ALPHA</h2>
+<ul>
+  <li><b>☀️ Keep the screen on</b> (Settings, on by default). While Shuffle Player is open on screen, the iPhone or PC won't dim or lock, Low Power Mode included. Pressing the side button still locks the phone, and music keeps playing as before. Switch it off in Settings if you'd rather save battery.</li>
+</ul>
+
+<h2 id="new121215">What's new in 2026.12.15 ALPHA</h2>
+<ul>
+  <li><b>Advanced equalizer.</b> Settings → Advanced equalizer (just above "Open the equalizer"). It splits the sound into 8 parts: vocals, bass, drums, piano, guitar, synth &amp; keys, strings, flute &amp; brass. Each part has a slider (all the way down = muted, up = boost), <b>⏻</b> on/off (grey when off) and <b>S</b>: when any part has S on, only the parts marked S play. Tap a part's name for its own equalizer. While it's on it's used instead of the normal equalizer; your normal equalizer settings are kept for when you switch it off. It works on the iPhone and PC, with the screen locked too.
+    <br><small>It works by frequency and by left-right position, so it's good for removing or bringing forward vocals and instruments, but parts that share frequencies affect each other. For a real split, use the parts studio below.</small></li>
+  <li><b>Parts studio (AI, on the PC).</b> In the player on your PC (Brave at <code>localhost:8080</code>), tap ⋯ on a song → <b>🎛 Separate parts</b>, or click 🎛 next to a song on the PC page.
+    <ol>
+      <li>The first time, click <b>Install the AI (one time)</b>. It downloads PyTorch and Demucs (about 1–2 GB) into the Python that runs Shuffle Player and takes 5–20 minutes. Keep the black window open.</li>
+      <li>Click <b>Separate parts</b>. The PC splits the song into vocals, drums, bass, guitar, piano and "other" (flute, strings, synths…). This takes about 1–4 minutes for a 3–4 minute song. The first time it also downloads the AI model (about 80 MB).</li>
+      <li>Play the parts together, like the tracks of a recording program. Each part has a slider, ⏻, S and its own equalizer (tap its name). Tap a lane to jump.</li>
+      <li><b>⤓ Export…</b>: tick the parts to keep (for example Drums + Piano), name it, and it's saved as one new MP3 song in your <b>Exports</b> folder. The iPhone downloads it like any other song.</li>
+      <li><b>Finish (delete parts)</b> removes the temporary parts. Parts you leave are deleted automatically after 7 days.</li>
+    </ol>
+    <small>The Exports folder can be renamed on the iPhone or the PC; exports keep going into it, because it's found by its ID (<code>exports</code>), not its name. If you delete it, the next export makes a new one.</small></li>
+  <li><b>Fixed: added songs kept a code in their file name.</b> Songs added from the app or the PC page were saved as e.g. "1d814961-Song.mp3". New ones keep their real name, and existing ones are renamed back once when the server starts (their odds, names and lyrics carry over). The black window says how many it fixed.</li>
+</ul>
+
+<h2 id="new11229">What's new in 2026.11.22.9 ALPHA</h2>
+<ul>
+  <li><b>Updates noticed within seconds:</b> when you start the server (e.g. after updating), any open copy of the app or the PC page notices within about 5 seconds and updates itself, instead of waiting for the next 2-minute sync. The app still waits until nothing is playing; while a song plays it shows "Update ready".</li>
+</ul>
+
+<h2 id="new11228">What's new in 2026.11.22.8 ALPHA</h2>
+<ul>
+  <li><b>Skip parts editor sounds like normal listening:</b> it plays the whole song with your EQ, volume leveling, song volume and % volume.</li>
+  <li><b>Fixed: songs ended about half a second early.</b> Songs (including ones with a cut end) now play right to the point you chose; the next song starts 0.03 s before the end so there's still no gap. With Gapless on, a start or end you set yourself is never trimmed.</li>
+  <li><b>Cut checks:</b> the first time a cut song is made, the app checks twice that it starts and stops exactly on your times and is the right length, and remakes it if not (noted under Playback fixes).</li>
+</ul>
+
+<h2 id="new11227">What's new in 2026.11.22.7 ALPHA</h2>
+<ul>
+  <li><b>Fixed:</b> in 🎤 → Aa (How lyrics look), the "any colour" pickers stay open while you change them, so you can drag around the colour map or type full RGB numbers. The colour is saved when you close the picker.</li>
+  <li><b>Fixed:</b> the preview there now shows text sizes above 26 px (the lyrics screen already used them).</li>
+</ul>
+
+<h2 id="new11226">What's new in 2026.11.22.6 ALPHA</h2>
+<ul>
+  <li><b>Fixed:</b> the play/pause buttons in the lyrics screen and the lyrics timing editor now respond to every click on the PC (before, they sometimes needed the mouse moved off and back on).</li>
+</ul>
+
+<h2 id="new11225">What's new in 2026.11.22.5 ALPHA</h2>
+<ul>
+  <li><b>Fixed:</b> on the PC, the lyrics timing editor now plays at your Now Playing % volume when it's set below 100% (iPhone already did).</li>
+</ul>
+
+<h2 id="new11224">What's new in 2026.11.22.4 ALPHA</h2>
+<ul>
+  <li><b>Timing editor uses the audio you hear.</b> The lyrics timing editor now plays the same finished sound as normal playback: your EQ, volume leveling, song volume and cut parts. On songs with cut parts the waveform matches what you hear, and times are saved so the lyrics still line up when the song plays.</li>
+  <li><b>Move several lines together.</b> In the timing editor, tap <b>☑ Select lines</b>, then tap the lines (or their markers) you want. Nudging, ⇥ here, typing a time or dragging any of them moves them all by the same amount. <b>Select all</b> picks every timed line, to shift the whole song's lyrics at once.</li>
+  <li><b>Dimmed 🎤 Lyrics button.</b> On the big player, the Lyrics button is greyed out when the song has no lyrics. You can still tap it to add some.</li>
+</ul>
+
+<h2 id="new11223">What's new in 2026.11.22.3 ALPHA</h2>
+<ul>
+  <li><b>🎤 on songs with lyrics.</b> In song lists (and the library song search), a small microphone shows on the right of each song that has lyrics, just after its name, or after the "…" when a long name is cut off. It's separate from the ⋯ button, and updates as soon as lyrics are added or deleted.</li>
+</ul>
+
+<h2 id="new11222">What's new in 2026.11.22.2 ALPHA</h2>
+<ul>
+  <li><b>Drag lyrics files in.</b> In the lyrics editor (⋯ → 🎤 Lyrics in the app, or the Lyrics button on the PC page), drag a <b>.txt</b> or <b>.lrc</b> file anywhere onto the window. A "📄 Drop to add lyrics" overlay appears; let go and the lyrics fill the text box. Press <b>Save</b> to keep them.</li>
+</ul>
+
+<h2 id="new11221">What's new in 2026.11.22.1 ALPHA</h2>
+<ul>
+  <li><b>Export only some songs.</b> In Admin → What to export, under <b>Songs</b>, pick <b>Only some</b>, then tap <b>Choose songs</b>. A small list opens below it: search by the names you gave songs, tick the ones to copy (or use "A folder's songs…" to tick a whole folder). The button shows how many you chose and their total size. Only those song files are copied; the rest are listed by name so the other PC still matches the songs it already has.</li>
+  <li><b>Fixed:</b> a device opening the app for the first time now shows your song names straight away, instead of after its second sync.</li>
+</ul>
+
+<h2 id="new1122">What's new in 2026.11.22 ALPHA</h2>
+<ul>
+  <li><b>Choose what to export.</b> In Admin, open <b>What to export</b> under the Export and Import buttons. Each part has its own switch: Songs, Folders, Folder icons, Lyrics, Song names, Starred songs, Cuts, Sound for each song, and Permanent chances. Your choices are remembered.
+    <ul>
+      <li>With <b>Songs</b> off, the song files aren't copied, but their names are, so the other PC still matches the songs it already has.</li>
+      <li>Anything switched off is left as it is on the other PC. For example, with Lyrics off, its lyrics aren't touched.</li>
+    </ul></li>
+</ul>
+
+<h2 id="new11211">What's new in 2026.11.21.1 ALPHA</h2>
+<ul>
+  <li><b>Songs start almost instantly.</b> When you tap a song that isn't prepared yet, the app processes just the next 15 seconds (with your EQ, leveling, volume and cuts), starts playing in about a third of a second, and processes the rest meanwhile. It then switches to the whole song at the same spot, with the same sound. If the whole song isn't ready in time (or you jump ahead), the original plays for a moment until it is.</li>
+  <li>The very first time a song plays it takes about a second, because its volume level has to be measured once. After that it's remembered.</li>
+  <li>Processing a whole song is about 25% faster, and the song you tapped always goes first.</li>
+</ul>
+
+<h2 id="new1121">What's new in 2026.11.21 ALPHA</h2>
+<ul>
+  <li><b>Export and import (Admin, at the top).</b> Copy your whole library from one PC to another.
+    <ul>
+      <li><b>⤴ Export</b> makes a folder called <b>Shuffle Player export (date)</b> inside an <b>exports</b> folder next to server.py, and opens it in File Explorer. It holds every song (<code>songs</code>), every song's lyrics (<code>lyrics</code>), folder icons (<code>covers</code>) and <code>export.json</code> with your folders, song names, ★ stars, ✂ cuts, sound for each song and 📌 permanent chances.</li>
+      <li>Stars, cuts, sound and chances are kept per device, so pick whose to export under <b>from</b>: this device, or one your PC has a backup of (like your iPhone).</li>
+      <li>Copy that folder to the other PC. There, open Shuffle Player → <b>Admin → ⤵ Import</b> and pick the folder.</li>
+      <li><b>Songs</b> are matched by file name first; only songs that PC doesn't have are sent and added. <b>Folders</b> are matched by name: missing songs are added to them, new folders are made, nothing is removed, and folder icons from the export replace the ones there.</li>
+      <li><b>Lyrics</b>: songs the export has lyrics for get those lyrics (replacing what they had). Songs it has no lyrics for keep theirs. <b>Names</b> from the export replace the ones there.</li>
+      <li>Stars, cuts, sound and chances are applied by every device of that PC (iPhones too) at its next sync.</li>
+      <li>Import needs a computer (an iPhone can't pick a folder). The ⓘ next to the buttons explains all of this in the app.</li>
+    </ul></li>
+</ul>
+
+<h2 id="new11202">What's new in 2026.11.20.2 ALPHA</h2>
+<ul>
+  <li><b>Song buttons on the lock screen.</b> The lock screen, Control Center and Dynamic Island now show ⏮ previous song and ⏭ next song instead of the 10-second back/forward buttons. You can still drag the progress bar to jump within a song.</li>
+</ul>
+
+<h2 id="new11201">What's new in 2026.11.20.1 ALPHA</h2>
+<ul>
+  <li><b>Search Settings.</b> A search bar at the top of Settings finds settings by any text in them: names, explanations and menu options (e.g. "8 hours" finds Stay ready after pausing). Typing a section name (e.g. "Sound") shows that whole section.</li>
+  <li><b>Bigger ⋯ button.</b> The ⋯ next to each song now covers the song's full height and is a little wider, so a near miss opens the menu instead of playing the song.</li>
+  <li><b>Lines between songs</b> in your highlight colour.</li>
+  <li><b>Song search uses your names.</b> Searching songs (in a folder, in the Library, and on the PC page) matches the names you gave them, not the file names.</li>
+  <li><b>📝 Patch notes</b> (Settings, near the bottom): every update from the first version to now. <b>Simple</b> lists the changes; <b>Detailed</b> adds a "How it works" drop-down under each one, explaining how it was built or, for a fix, what caused the bug, what we tried and how it was fixed. ⇅ switches newest-first / oldest-first.</li>
+  <li><b>Clear the Playback fixes list:</b> Settings → About → <b>Clear the list</b> (asks first).</li>
+</ul>
+
+<h2 id="new1120">What's new in 2026.11.20 ALPHA</h2>
+<ul>
+  <li><b>Song names are shared.</b> Renaming a song changes it in <b>every folder</b> (and All Songs) and on <b>every device</b>.
+    <ul>
+      <li>iPhone or PC app: ⋯ on a song → <b>✎ Rename</b>. <b>Use the original name</b> goes back to the file name everywhere.</li>
+      <li>PC page: the <b>✎</b> button next to a song's name. The <b>File name</b> column shows the real file name when a song has been renamed. Leave the box empty to go back to the file name.</li>
+      <li>Works offline on the phone: the new name is sent to the PC at the next sync. If a song is renamed in two places, the <b>most recent</b> rename wins on every device, the same as adding and removing songs.</li>
+      <li>Only the name you see changes. The file on the PC keeps its name, so odds, history and lyrics stay attached.</li>
+      <li>Names you'd given songs on the phone before this update are sent to the PC once, unless the song was renamed more recently somewhere else.</li>
+    </ul></li>
+  <li><b>Lyrics</b> already work this way: added or edited on the iPhone, the PC app or the PC page, the newest version reaches every device.</li>
+  <li><b>Easier to tap the mini player (iPhone).</b> The bar at the bottom now also opens when you tap just above or beside it, so a near miss no longer starts the song in the list above it.</li>
+</ul>
+
+<h2 id="new1119">What's new in 2026.11.19 ALPHA</h2>
+<ul>
+  <li><b>Volume bar steps.</b> Settings → <b>Volume bar steps</b>: the volume bar on the playing screen moves by <b>1%</b>, <b>5%</b> (default) or <b>10%</b>. Switching to bigger steps rounds the current volume to the nearest step. Each device keeps its own choice.</li>
+</ul>
+
+<h2 id="new1118">What's new in 2026.11.18 ALPHA</h2>
+<ul>
+  <li><b>Pausing on the PC really pauses.</b> The "Stay ready after pausing" trick (quietly playing silence while paused so AirPods and the lock screen can wake the app) now only happens on the phone. On the PC, pause is a normal pause, so media keys, Bluetooth controllers and other players see it as paused. The setting is hidden on the PC and still works as before on the iPhone.</li>
+</ul>
+
+<h2 id="new1117">What's new in 2026.11.17 ALPHA</h2>
+<ul>
+  <li><b>App or Safari on the iPhone (PC only).</b> PC page → <b>⚙ Library settings</b> → <b>How the iPhone opens Shuffle Player</b>: <b>Home Screen app</b> (default, recommended) or <b>Safari website</b>. The choice saves as soon as you tap it.
+    <ul>
+      <li>The <b>ⓘ</b> button opens a pop-up explaining the difference, how to set up each one, and which one your iPhone actually used the last time it connected (with a warning if that doesn't match the setting).</li>
+      <li>The switch at the top of the pop-up changes between <b>Simple</b> (plain-language) and <b>Detailed</b> (how it works, a comparison table, step-by-step setup).</li>
+      <li>In Safari mode the iPhone stops showing the "Add to Home Screen" banner, and a Home Screen icon added from then on opens Safari. An icon added earlier keeps working as an app until you delete it.</li>
+      <li>The app and Safari keep separate downloads on the iPhone. Your odds, places and settings come back from the PC either way; only the songs download again.</li>
+    </ul></li>
+  <li><b>Lyrics on the phone, offline.</b> Confirmed: on the iPhone, ⋯ → 🎤 Lyrics… → <b>Import</b> takes a .txt or .lrc file from the Files app (or paste/type them, then time them with ⏱ or 👆). This works with the PC off; the lyrics are saved on the phone and sent to the PC at the next sync.</li>
+</ul>
+
+<h2 id="new1116">What's new in 2026.11.16 ALPHA</h2>
+<ul>
+  <li><b>Lyric timing editor.</b> For lyrics without times: ⋯ → 🎤 Lyrics… → <b>⏱ Timing editor</b> (or the button on the lyrics screen). It looks like the Skip parts editor, but nothing can be cut. The lyric lines (one per line, as you typed them) are at the top, and the song's waveform is under them, with the playhead in the middle.
+    <ul>
+      <li>Tap a line, drag the waveform until the playhead is where that line starts, then tap the line's <b>⏱ Set</b> button (or <b>Set line</b> at the bottom). Times are to the hundredth of a second, and the next line is selected automatically.</li>
+      <li>Each set time shows as a marker on the waveform with the line's words on a tag. Drag a marker to move it (it snaps to the playhead). Use −0.01 / +0.01, <b>⇥ here</b>, or tap the time to type it exactly.</li>
+      <li><b>🗑 Remove</b> switches to Remove mode: the only thing you can do is tap set times (on a line or a marker) to remove them. Tap <b>Done removing</b> to go back. Undo brings a removed time back.</li>
+      <li>▶ plays from the playhead and highlights the line being sung, so you can check the times. A time earlier than the line before it is shown in red.</li>
+      <li><b>🎨 Colour</b> is the same colour row as the Skip parts editor: it's your highlight colour, so changing it in either editor changes both (and the whole app).</li>
+      <li>Done saves the times into the lyrics. Lines you didn't time stay, without a time. It also works on lyrics that already have times, to fix them.</li>
+    </ul></li>
+  <li><b>👆 Tap along</b> is still there for timing a whole song quickly in one pass.</li>
+</ul>
+
+<h2 id="new1115">What's new in 2026.11.15 ALPHA</h2>
+<ul>
+  <li><b>The phone works on its own.</b> Everything you can do on the PC page you can now do in the app, even with no connection to the PC. Make folders (＋), rename them (✎), delete them (🗑 Delete folder, two checks; the songs stay in All Songs), add songs (Admin), add or take songs out of folders (⋯), change icons, and find and merge duplicates (Admin → 🔍 Find duplicate songs). Changes made offline wait on the phone and go to the PC at the next sync. A folder made on the phone keeps the same ID on the PC, so its chances, pins and order carry over. If the name was taken on the PC in the meantime, it becomes "Name 2". Library settings (port, file types) stay on the PC.</li>
+  <li><b>Lyrics.</b> ⋯ → <b>🎤 Lyrics…</b> to paste, type or import a .txt / .lrc file. On the PC page, use the <b>Lyrics</b> column (＋ Add / 🎤 Edit). Each song's lyrics are saved as a text file in the <code>lyrics</code> folder next to server.py, so you can open them in Notepad too. If they're changed in two places, the newest change wins.</li>
+  <li><b>Following along, like Spotify.</b> On Now Playing, tap <b>🎤 Lyrics</b>. Lines light up as they're sung (white) while the rest stay grey. The screen scrolls along, tapping a line jumps the song there, and scrolling yourself pauses following (tap ↓ Follow the song, or wait 6 seconds).</li>
+  <li><b>Timing lyrics.</b> Lyrics follow the song when lines start with a time like <code>[0:12.34]</code>. Lyrics files from the internet (.lrc) usually have these already. For lyrics without times, tap <b>⏱ Time them to the song</b> (in the lyrics editor, or the note at the top of the lyrics screen): the song plays from the start and you tap the big button as each line begins. <b>↶ Back a line</b> fixes a mistake.</li>
+  <li><b>How lyrics look.</b> Tap <b>Aa</b> on the lyrics screen, or Settings → Lyrics. You can change the sung and not-sung colours (any colour), how already-sung lines look, the background (dark, highlight colour, folder icon colour, black, or any colour), text size, font, bold, line spacing, left/centre/right, where the current line sits, glow, a bigger current line, and showing lines a bit early.</li>
+  <li><b>Mini player:</b> ⏮ and ⏭ next to play/pause on the bar at the bottom.</li>
+</ul>
+
+<h2 id="new1113">What's new in 2026.11.13 ALPHA</h2>
+<ul>
+  <li><b>All Songs</b>: a folder with every song, at the bottom of your folder list. To move it, tap <b>Sort</b> on the folder list: "at the top", "at the bottom" or "sorted with the others". There's no separate "play all songs": just open All Songs and press play (it has its own play mode, pins and so on). Deleting a song in All Songs deletes it everywhere. Deleting from any other folder only takes it out of that folder.</li>
+  <li><b>One song, many folders</b>: ⋯ next to a song → <b>Add to folders…</b>. Nothing is copied. ⋯ shows which folders it's in. On the PC page, tick songs and use <b>Add selected to folder</b>.</li>
+  <li><b>Search</b>: the Library has a search bar with <b>Folders</b> / <b>Songs</b> (songs show how many folders they're in). Each folder has its own search too.</li>
+  <li><b>In the ⋯ menu</b>: ★ star, <b>Sound for this song</b> (its own volume and EQ preset), <b>Not now</b> (skipped until midnight), <b>Never play</b>. 🚫 and 💤 songs get 0% chance but still play if you tap them.</li>
+  <li><b>Skip parts (2026.11.14 ALPHA)</b>: ⋯ → <b>Skip parts of this song</b> opens an editor like CapCut's. The song's waveform runs under a fixed playhead in the middle: drag the timeline to move, pinch (or Zoom − ＋) to zoom in right down to hundredths of a second.
+    <ul>
+      <li>Drag the coloured <b>handles</b> at either end to cut the start or the end. Tap a handle to select it, then use <b>−0.01 / +0.01</b> (hold to repeat), <b>⇥ here</b> (move it to the playhead), or tap its time to type one exactly, e.g. <code>0:02.27</code>.</li>
+      <li><b>Split</b> cuts the song at the playhead, as many times as you like. Tap a part, then <b>Skip part</b> (it turns grey and hatched); <b>Keep part</b> brings it back. <b>Join</b> removes a split, <b>Undo</b> steps back, <b>Reset</b> removes everything.</li>
+      <li>▶ plays the result, jumping over skipped parts. Start inside a skipped part to hear what you're cutting.</li>
+      <li><b>Done</b> saves it. The app then makes a new audio file with only the parts that play (like the EQ version), so the song is simply shorter: no jumps, no gaps, with tiny fades so the joins don't click.</li>
+      <li>The editor's colours follow your highlight colour. 🎨 <b>Colour</b> changes the highlight colour right there (for the whole app).</li>
+    </ul></li>
+  <li><b>★ Favourite boost</b>: Settings → Shuffle. A slider like Strictness, for how much more often starred songs come up.</li>
+  <li><b>Sleep timer</b>: 🌙 under the play mode (in a folder and on Now Playing). Pick a time or "End of song", press OK. Tap it again to cancel.</li>
+  <li><b>Playback speed</b>: the <b>1×</b> button on Now Playing, or Settings → Player, with "Keep the pitch the same".</li>
+  <li><b>Between songs</b> (Settings → Player): Normal (default), Gapless, or Fade. On iPhone, Fade fades each song out and the next one in. They can't overlap, because iPhones only let a web app play one song at a time.</li>
+  <li><b>A–B</b> (next to ☆ on Now Playing): loops part of a song. Slide the timeline to a spot and tap <b>Set</b>, do the same for the second spot, then tap <b>Finish</b>. The part plays in its own player, with a speed from 0.01x to 10x. <b>Edit placement</b> goes back to the editor; <b>End Session</b> goes back to the normal player.</li>
+  <li><b>Select</b> (☑ in a folder, on by default, can be turned off): star, add to folders, hide or take out many songs at once.</li>
+  <li><b>Look</b>: Dark/Light mode, background colours (🖼 colours Now Playing from the folder's icon), more highlight colours. The background and highlight can't be the same colour.</li>
+  <li><b>Car mode</b> (top of Settings), <b>swipe gestures</b> (each one can be turned on or off), <b>haptic feedback</b> (iPhone: iOS 18+).</li>
+  <li><b>Your listening</b> (Settings): 📊 Stats, 🕰 Haven't heard in a while (with each song's chance), 🕘 Listening history (can be turned off).</li>
+  <li><b>Saves</b>: Settings → 💾 Saves. "Save my settings" keeps all settings including the EQ preset in use (if that preset is deleted later, bringing the save back sets the EQ to Flat). "Save a folder" (also 💾 Save in each folder) asks what to include: pins, stars, custom order, sort, play mode, chances, play counts, hidden songs, skip parts and per-song sound. All saves are listed underneath.</li>
+  <li><b>Siri</b>: Settings → 🗣 Siri &amp; Shortcuts has the exact links and steps to make "Hey Siri, play Gym". It needs to reach your PC (home Wi-Fi or Tailscale). If the music doesn't start by itself, tap ▶ once: iPhones don't let web apps start sound on their own.</li>
+  <li><b>PC page</b>: 🔍 <b>Find duplicate songs</b> lists songs that look like the same recording. Pick the one to keep and press Merge. Folders that had the other copies get the kept one.</li>
+</ul>
+
+<h2 id="p9">9. Changing things (Settings)</h2>
+<p>Every setting is changed inside the app; you never have to edit code. On the iPhone or laptop, tap <b>⚙</b> on the Library screen. Changes take effect immediately and are backed up to your PC.</p>
+<h3>Shuffle (each device has its own)</h3>
+<table>
+<tr><th>Setting</th><th>What it does</th></tr>
+<tr><td><b>Shuffle strictness</b> (slider, 0–3)</td><td>How hard the shuffle avoids songs that played recently. <b>1</b> is the rule you described. <b>2–3</b> make quick repeats extremely rare. <b>0.25–0.75</b> let songs come back sooner. <b>0</b> is plain random (but never the same song twice in a row). Turn on <i>Show shuffle chances</i> to watch the effect.</td></tr>
+<tr><td><b>Skipping counts as playing</b></td><td>On: a skipped song drops to 0% like a played one. Off: skipping leaves its odds alone, so it can come back soon.</td></tr>
+<tr><td><b>Picking a song counts as playing</b></td><td>On: tapping a song in a list drops it to 0%.</td></tr>
+<tr><td><b>Show shuffle chances</b></td><td>Shows every song's % chance to play next, in all folders. Off to start with.</td></tr>
+</table>
+<h3>Player</h3>
+<table>
+<tr><th>Setting</th><th>What it does</th></tr>
+<tr><td><b>Back button restarts the song after</b></td><td>If you're further into a song than this, ⏮ restarts it instead of going to the previous song.</td></tr>
+<tr><td><b>Stay ready after pausing</b></td><td>How long Play on your AirPods, headphones, car or lock screen keeps working after you pause: 30 minutes to 8 hours (default 4 hours), or Off. See "Pausing and resuming" in Part 8.</td></tr>
+<tr><td><b>Smooth pause and resume</b></td><td>A quick fade instead of an abrupt stop or start. On by default.</td></tr>
+<tr><td><b>Fade out when pausing</b></td><td>0.02–0.2 seconds (default 0.1). <b>Laptop only</b>: on iPhone, Apple doesn't let web apps lower a playing song's volume, so pausing stops straight away there.</td></tr>
+<tr><td><b>Fade in when resuming</b></td><td>0.02–0.2 seconds (default 0.1). Works on both. On iPhone, the fade is built into the song at the exact spot you resume from. This works whenever the EQ, volume leveling, or an app volume other than 100% is on.</td></tr>
+<tr><td><b>Save my place every</b></td><td>How often your spot in the song is saved. It also saves whenever you pause, lock or close the app.</td></tr>
+<tr><td><b>Highlight colour</b></td><td>The colour of buttons, the current song and the slider.</td></tr>
+</table>
+<h3>Sound</h3>
+<table>
+<tr><th>Setting</th><th>What it does</th></tr>
+<tr><td><b>Even out song volumes</b></td><td>Plays every song at about the same loudness. Off by default.</td></tr>
+<tr><td><b>Leveled loudness</b></td><td>Quiet, Normal or Loud: the level all songs are brought to.</td></tr>
+<tr><td><b>Equalizer</b> (switch)</td><td>Turns the EQ on or off. Off by default.</td></tr>
+<tr><td><b>Open the equalizer</b></td><td>Opens the sliders (also <b>EQ</b> on Now Playing).</td></tr>
+<tr><td><b>Apply slider changes</b></td><td><b>While sliding</b> or <b>When I let go</b>.</td></tr>
+<tr><td><b>📁 Saved EQ presets</b></td><td>Your named EQ settings: use, rename, update, delete, or save a new one.</td></tr>
+</table>
+<h3>Downloads &amp; sync</h3>
+<table>
+<tr><th>Setting</th><th>What it does</th></tr>
+<tr><td><b>Keep songs on this device</b></td><td>On (normal on the phone): every song is downloaded and plays offline. Off: the downloaded copies are deleted to free space, and songs stream from your PC (needs a connection).</td></tr>
+<tr><td><b>Check the PC for changes every</b></td><td>How often the open app looks for added or removed songs. It also checks every time you open the app.</td></tr>
+<tr><td><b>On this device</b> + <b>Sync now</b></td><td>How many songs and how much space are on this device, and when it last synced. <b>Sync now</b> checks right away.</td></tr>
+<tr><td><b>This device's name</b></td><td>What this device is called on the PC's manage page.</td></tr>
+</table>
+<h3>Library on your PC (shared by all devices; needs a connection to the PC)</h3>
+<table>
+<tr><th>Setting</th><th>What it does</th></tr>
+<tr><td><b>Song file types</b></td><td>Which files count as songs: MP3, M4A, AAC, WAV.</td></tr>
+<tr><td><b>Port</b></td><td>Shown in the app, but changed only on the PC: <code>http://localhost:8080/manage</code> → <b>⚙ Library settings</b>. Only change it if another program uses 8080. Afterwards, restart the server (close the black window, run start.bat), and in Command Prompt run <code>tailscale serve reset</code> then <code>tailscale serve --bg NEWPORT</code>. The https address stays the same. On the PC itself, use <code>http://localhost:NEWPORT</code>.</td></tr>
+</table>
+<p>The same library settings are also on the manage page under <b>⚙ Library settings</b>.</p>
+<h3>Other things</h3>
+<ul>
+  <li><b>Rename a song on one device only:</b> ⋯ next to the song (see Part 6).</li>
+  <li><b>Make every song in a folder equally likely again:</b> on the manage page, open the folder → <b>Reset shuffle odds</b>. Every device applies it at its next sync.</li>
+  <li><b>Check which version you have:</b> ⚙ → <b>About</b> on a device, or the bottom of the left side of the manage page.</li>
+  <li><b>Start a device completely fresh:</b> delete its file from <code>device-backups</code> on the PC (they're named by device ID; open them in Notepad to see the <code>device_name</code>), then remove and re-add the app on that device.</li>
+  <li><b>Move the app or your music:</b> stop the server, move the whole <code>ShufflePlayer</code> folder, and redo the startup shortcut (Part 7). Nothing is downloaded again.</li>
+  <li><b>Look and feel beyond the colour</b> (fonts, layout) is still in <code>web\player.html</code>, if you want to tinker. If you do, change <code>APP_VERSION</code> in both <code>server.py</code> and <code>player.html</code> so your devices notice the update.</li>
+</ul>
+
+<h2 id="p10">10. Troubleshooting</h2>
+<table>
+<tr><th>Problem</th><th>Fix</th></tr>
+<tr><td>Safari can't open the https address</td><td>Is Tailscale switched on in the iPhone's Tailscale app? Is the black window open on the PC? On the PC, run <code>tailscale serve status</code> in Command Prompt. It should list your address pointing to <code>127.0.0.1:8080</code>. If not, run <code>tailscale serve --bg 8080</code> again.</td></tr>
+<tr><td>Yellow "Offline mode is off" warning in Settings</td><td>You added the app from an <code>http://</code> address. Delete the icon and add it again from your <code>https://….ts.net</code> address (Part 6).</td></tr>
+<tr><td>Downloads stop partway</td><td>iOS pauses them when the app closes or the phone locks. Open the app again and it continues where it stopped. For big batches, set Auto-Lock to Never while it downloads.</td></tr>
+<tr><td>Songs I added on the PC aren't on the phone</td><td>Open the app while connected and wait for the status line, or tap ⚙ → <b>Sync now</b>. The <b>On iPhone</b> column on the manage page shows what arrived.</td></tr>
+<tr><td>First launch says "Can't reach your PC"</td><td>The very first time, the app needs the PC to get your library. Check that Tailscale is on and the server window is open, then reopen the app.</td></tr>
+<tr><td>Music stops when I lock the phone</td><td>Check that Low Power Mode is off. Songs now play from the phone itself, which is the most reliable setup iOS allows for web apps. If it still happens, open the same https address in a normal Safari tab and play from there (that tab keeps its own downloads).</td></tr>
+<tr><td>start.bat flashes and closes, or "python is not recognized"</td><td>Python isn't on PATH. Re-run the Python installer → <b>Modify</b> → Next → tick <b>"Add Python to environment variables"</b>.</td></tr>
+<tr><td>"Address already in use"</td><td>The server is already running (maybe from startup). Close the extra window.</td></tr>
+<tr><td>Song lengths show as <code>–:––</code></td><td>Start the server with <b>start.bat</b> (it installs Mutagen). If one song still shows it, that file is probably damaged.</td></tr>
+<tr><td>"Couldn't play that song, skipping…"</td><td>The file is damaged or isn't really audio. Check it plays on the PC, and replace it if not.</td></tr>
+<tr><td>Short pause when I press ⏭ or tap a song (EQ or leveling on)</td><td>That song is being processed (about a second). Songs that play next on their own are prepared ahead of time, so there's no gap.</td></tr>
+<tr><td>The live version is silent while the equalizer screen is open</td><td>Close the equalizer and open it again. Your music keeps playing with your settings after you close it, either way.</td></tr>
+<tr><td>After pausing, AirPods / lock-screen Play doesn't resume</td><td>The "stay ready" time ran out, or it's set to Off (⚙ → <b>Stay ready after pausing</b>). Open the app and tap ▶.</td></tr>
+<tr><td>The phone says "Update ready"</td><td>Tap ⚙ → <b>Update now</b>. Full steps are in the Update guide.</td></tr>
+<tr><td>The laptop downloads songs when it's the library PC</td><td>Open it at <code>http://localhost:8080</code>, not the https address. Or turn off ⚙ → <b>Keep songs on this device</b>.</td></tr>
+</table>
+</main>
+</body>
+</html>

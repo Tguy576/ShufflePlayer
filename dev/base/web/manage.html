@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuffle Player – Manage songs</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", sans-serif; background: #121212; color: #fff; margin: 0; }
+  .app { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; }
+  @media (max-width: 760px) { .app { grid-template-columns: 1fr; } }
+  aside { background: #000; padding: 20px 14px; }
+  aside h2 { font-size: 15px; color: #a7a7a7; margin: 4px 8px 12px; font-weight: 600; }
+  .f { display: block; width: 100%; text-align: left; padding: 10px; border-radius: 6px; border: 0;
+    background: none; color: #fff; cursor: pointer; font-size: 15px; }
+  .f:hover { background: #1a1a1a; } .f.sel { background: #282828; }
+  .f small { display: block; color: #a7a7a7; font-size: 12px; margin-top: 2px; }
+  main { padding: 26px 30px; max-width: 1000px; }
+  h1 { margin: 0; font-size: 32px; overflow-wrap: anywhere; }
+  .sub { color: #a7a7a7; font-size: 14px; margin-top: 4px; }
+  .muted { color: #a7a7a7; }
+  button { padding: 9px 14px; border-radius: 20px; border: 0; background: #2a2a2a; color: #fff; font-size: 14px; cursor: pointer; }
+  button:hover { background: #3a3a3a; }
+  button.primary { background: #1ed760; color: #000; font-weight: 600; }
+  button.danger { background: #8a2328; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 14px 0; }
+  #drop { border: 2px dashed #555; border-radius: 12px; padding: 36px 20px; text-align: center; margin: 18px 0;
+    font-size: 17px; cursor: pointer; }
+  #drop.over { border-color: #1ed760; background: #13221a; }
+  #status { min-height: 22px; margin-bottom: 8px; color: #1ed760; }
+  input[type=search] { flex: 1; min-width: 180px; padding: 9px 12px; border-radius: 20px; border: 0; background: #2a2a2a;
+    color: #fff; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { padding: 8px 6px; border-bottom: 1px solid #222; text-align: left; font-size: 14px; }
+  th { color: #a7a7a7; font-weight: 500; }
+  tr.playing td { color: #1ed760; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  dialog { background: #1e1e1e; color: #fff; border: 0; border-radius: 14px; padding: 24px; width: min(520px, 92vw); }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  .fld { display: block; margin: 14px 0; font-weight: 600; }
+  .fld .muted { font-weight: 400; font-size: 13px; }
+  .fld input:not([type=checkbox]) { display: block; width: 100%; margin-top: 6px; padding: 9px 12px; border-radius: 8px; border: 0; background: #2a2a2a; color: #fff; font-size: 15px; }
+  select { background: #2a2a2a; color: #fff; border: 0; border-radius: 6px; padding: 4px 6px; }
+  .none { color: #a7a7a7; margin-top: 60px; text-align: center; }
+  .info { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid currentColor; background: none; color: #9ec5ff; font: italic 700 13px Georgia, serif;
+    padding: 0; margin-left: 6px; cursor: pointer; vertical-align: middle; line-height: 18px; }
+  .info:hover { background: rgba(158,197,255,.15); }
+  .modepick { display: flex; gap: 18px; margin-top: 8px; flex-wrap: wrap; }
+  .modepick label { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 400; }
+  .modepick input[type=radio] { width: 16px !important; height: 16px; flex: none; margin: 0 !important; padding: 0 !important; accent-color: #1ed760; }
+  .modepick label { white-space: nowrap; }
+  .seg2 { display: inline-flex; background: #2a2a2e; border-radius: 10px; padding: 3px; }
+  .seg2 button { border: 0; background: none; color: #bbb; padding: 7px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .seg2 button.on { background: #fff; color: #000; }
+  .nowbox { background: #1d2a1f; border: 1px solid #2f6b3a; border-radius: 10px; padding: 10px 12px; margin: 10px 0 14px; line-height: 1.5; }
+  #modeDlg table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 14px; }
+  #modeDlg th, #modeDlg td { text-align: left; vertical-align: top; padding: 7px 8px; border-top: 1px solid #333; }
+  #modeDlg th { color: #aaa; font-weight: 600; }
+  #modeDlg ol, #modeDlg ul { line-height: 1.6; padding-left: 20px; }
+  #modeDlg h3 { margin: 16px 0 4px; }
+  #lyrDlg { position: relative; }
+  .dropov { display: none; position: absolute; inset: 0; z-index: 5; align-items: center; justify-content: center; text-align: center;
+    background: rgba(17,17,17,.88); border: 2px dashed #1ed760; border-radius: inherit; pointer-events: none; }
+  .dropov.on { display: flex; }
+  .dropov b { display: block; font-size: 20px; color: #1ed760; } .dropov small { color: #aaa; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <h2>FOLDERS</h2>
+    <div id="folders"></div>
+    <button class="primary" id="newF" style="margin:14px 8px">+ New folder</button>
+    <h2 style="margin-top:28px">THIS PC</h2>
+    <button class="f" id="openSet">⚙ Library settings</button>
+    <button class="f" id="openDup">🔍 Find duplicate songs</button>
+    <div class="muted" id="ver" style="font-size:12px;margin:12px 10px"></div>
+  </aside>
+
+  <main id="main">
+    <div class="none" id="noneSel">Make a folder on the left to get started.</div>
+    <div id="detail" style="display:none">
+      <div style="display:flex;gap:16px;align-items:center">
+        <div id="coverBox" style="width:84px;height:84px;border-radius:8px;flex:none;background:#2a2a2a center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700"></div>
+        <h1 id="title"></h1>
+      </div>
+      <div class="sub" id="sub"></div>
+      <div class="sub" id="phoneInfo"></div>
+      <div class="sub" id="devPick" style="display:none">Chances and names shown from:
+        <select id="device"></select></div>
+      <div class="row">
+        <button id="rename">Rename folder</button>
+        <button id="coverSet">Change icon</button>
+        <button id="coverDel">Remove icon</button>
+        <input type="file" id="coverFile" accept="image/*" hidden>
+        <button id="reset">Reset shuffle odds</button>
+        <button id="delF" class="danger">Delete folder</button>
+      </div>
+      <div class="sub" id="allNote"></div>
+      <div class="row" style="margin-top:4px">
+      </div>
+
+      <div id="drop">Drag songs here to add them to <b id="dropName"></b><br>
+        <span class="muted">or click to choose files · you can drop hundreds at once</span></div>
+      <input type="file" id="picker" multiple accept=".mp3,.m4a,.aac,.wav,audio/*" hidden>
+      <div id="status"></div>
+
+      <div class="row">
+        <input type="search" id="filter" placeholder="Search this folder…">
+        <button id="selAll">Select all shown</button>
+        <select id="linkTo"></select><button id="link">Add selected to folder</button>
+        <button id="del" class="danger">Take out of folder</button>
+      </div>
+      <table>
+        <thead><tr><th></th><th>#</th><th>Song</th><th class="num">Length</th><th>File name</th><th class="num">Chance next</th><th class="num">On iPhone</th><th class="num">In folders</th><th class="num">Size</th><th>Lyrics</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<dialog id="lyrDlg" style="width:min(760px,94vw)">
+  <h2 style="margin-top:0">🎤 Lyrics: <span id="lyrSong"></span></h2>
+  <p class="muted" style="margin-top:-8px">One line per line. To make them follow the song, start lines with a time like <code>[0:12.34]</code>
+    (or time them by tapping along in the phone app: ⋯ → Lyrics → ⏱). Saved as a .txt file in the <b>lyrics</b> folder next to server.py.
+    If they're changed on the phone too, the newest change wins.</p>
+  <textarea id="lyrText" spellcheck="false" placeholder="Type or paste the lyrics, or drag a .txt / .lrc file onto this window." style="width:100%;height:46vh;font:14px/1.45 Consolas,Menlo,monospace;background:#111;color:#eee;border:1px solid #333;border-radius:8px;padding:10px"></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
+    <button id="lyrImport">📄 Import .txt / .lrc</button><input type="file" id="lyrFile" accept=".txt,.lrc,text/plain" hidden>
+    <a id="lyrDownload" href="#" style="font-size:13px">⇩ Download .txt</a>
+    <span class="muted" id="lyrInfo" style="flex:1;font-size:13px"></span>
+    <button id="lyrDelete" class="danger">Delete</button><button id="lyrCancel">Cancel</button><button id="lyrSave" class="primary">Save</button>
+  </div>
+</dialog>
+
+<dialog id="dupDlg" style="width:min(760px,94vw)">
+  <h2 style="margin-top:0">Duplicate songs</h2>
+  <p class="muted" style="margin-top:-8px">Songs in All Songs that look like the same recording: identical files, or the same length and almost the same size.
+    For each group pick the copy to keep, then Merge: every folder that had any of the copies gets the kept one, and the others are deleted.</p>
+  <div id="dupList">Looking…</div>
+  <div style="display:flex;justify-content:flex-end;margin-top:16px"><button id="dupClose">Close</button></div>
+</dialog>
+
+<dialog id="modeDlg" style="width:min(720px,94vw)">
+  <div class="seg2" id="modeSeg"><button data-v="simple" class="on">Simple</button><button data-v="detailed">Detailed</button></div>
+  <h2 style="margin:14px 0 4px">App or Safari: which should the iPhone use?</h2>
+  <div class="nowbox" id="modeNowBox"></div>
+  <div id="modeSimple"></div>
+  <div id="modeDetailed" hidden></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:16px"><button id="modeClose">Close</button></div>
+</dialog>
+
+<dialog id="setDlg">
+  <h2 style="margin-top:0">Library settings</h2>
+  <p class="muted" style="margin-top:-8px">These apply to the library on this PC and to all your devices. Shuffle and player settings are changed in the app on each device (⚙).</p>
+  <label class="fld">Folder for loose songs<br><span class="muted">Songs dropped straight into the music folder go into All Songs and are also added to this folder.</span>
+    <input id="setFolder"></label>
+  <div class="fld">Song file types<br><span class="muted">Which files in your music folders count as songs.</span><div id="setExts" style="margin-top:6px"></div></div>
+  <div class="fld">How the iPhone opens Shuffle Player
+    <button class="info" id="modeInfo" type="button" aria-label="What's the difference?" title="What's the difference?">i</button><br>
+    <span class="muted" id="modeNow"></span>
+    <div class="modepick" id="modePick">
+      <label><input type="radio" name="imode" value="app"> <b>Home Screen app</b> <span class="muted">(recommended)</span></label>
+      <label><input type="radio" name="imode" value="safari"> <b>Safari website</b></label>
+    </div>
+  </div>
+  <label class="fld">Port<br><span class="muted">Only change this if another program uses the same number.</span>
+    <input id="setPort" type="number" min="1024" max="65535"></label>
+  <div id="portNote" style="color:#ffcf7a;font-size:13px;margin:6px 0"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px">
+    <button id="setCancel">Close</button><button class="primary" id="setSave">Save</button></div>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+let current = null;   // selected folder name
+let songs = [], playingFile = null, allFolders = [];
+const ALL = 'All Songs';   // holds every song file; other folders point at its songs
+
+const fmt = s => { s = Math.floor(s || 0); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = String(s%60).padStart(2,'0');
+  return h ? `${h}:${String(m).padStart(2,'0')}:${x}` : `${m}:${x}`; };
+const fmtLong = s => { if (s < 60) return '<1 min'; const h = Math.floor(s/3600), m = Math.round(s%3600/60); return h ? `${h} hr ${m} min` : `${m} min`; };
+const fmtSize = b => !b ? '0 MB' : b >= 1e9 ? (b/1e9).toFixed(2)+' GB' : b >= 1e6 ? (b/1e6).toFixed(1)+' MB' : Math.max(1, Math.round(b/1e3))+' KB';
+
+async function post(path, body) {
+  const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Error ' + r.status);
+  return d;
+}
+
+async function loadFolders() {
+  const d = await fetch('/api/folders').then(r => r.json());
+  const box = $('folders'); box.innerHTML = '';
+  if (!current || !d.folders.some(f => f.name === current)) current = d.folders[0]?.name || null;
+  allFolders = d.folders;
+  const ordered = [...d.folders.filter(f => f.name !== ALL), ...d.folders.filter(f => f.name === ALL)];
+  for (const f of ordered) {
+    const b = document.createElement('button'); b.className = 'f' + (f.name === current ? ' sel' : '');
+    b.textContent = f.name;
+    const s = document.createElement('small'); s.textContent = `${f.count} song${f.count === 1 ? '' : 's'} · ${fmtSize(f.bytes)}`; b.appendChild(s);
+    b.onclick = () => { current = f.name; $('filter').value = ''; loadFolders(); };
+    box.appendChild(b);
+  }
+  loadFolder();
+}
+
+async function loadFolder() {
+  $('noneSel').style.display = current ? 'none' : 'block';
+  $('detail').style.display = current ? 'block' : 'none';
+  if (!current) return;
+  const dev = $('device').value;
+  const d = await fetch('/api/folder/' + encodeURIComponent(current) + (dev ? '?device=' + encodeURIComponent(dev) : '')).then(r => r.json());
+  songs = d.songs; playingFile = d.current;
+  $('phoneInfo').textContent = d.phone_synced
+    ? `${d.device_name || 'Your device'} last synced ${new Date(d.phone_synced * 1000).toLocaleString()}. Changes reach your devices next time the app is open and connected.`
+    : 'No device has synced yet.';
+  $('title').textContent = d.name; $('dropName').textContent = d.name;
+  const box = $('coverBox');
+  box.style.backgroundImage = d.cover ? `url("/cover/${encodeURIComponent(d.name)}?v=${d.cover}")` : '';
+  box.textContent = d.cover ? '' : (d.name.trim()[0] || '♫').toUpperCase();
+  $('coverDel').style.display = d.cover ? '' : 'none';
+  $('coverSet').textContent = d.cover ? 'Change icon' : 'Add icon';
+  $('sub').textContent = `${d.count} song${d.count === 1 ? '' : 's'} · ${fmtSize(d.bytes)}` + (d.duration ? ` · ${fmtLong(d.duration)}` : '');
+  const isAll = d.name === ALL;
+  $('rename').style.display = $('delF').style.display = isAll ? 'none' : '';
+  $('del').textContent = isAll ? 'Delete selected for good' : 'Take out of folder';
+  $('allNote').textContent = isAll
+    ? 'Every song is stored here once. Other folders point at these songs, so a song in five folders still takes space only once. Deleting here removes the song from every folder.'
+    : `Songs here are stored in "${ALL}". Taking one out of this folder keeps it in ${ALL} and any other folders. Adding a song that's already in ${ALL} doesn't store it twice.`;
+  const sel = $('linkTo'); sel.innerHTML = '';
+  for (const f of allFolders.filter(f => f.name !== ALL && f.name !== d.name)) { const o = document.createElement('option'); o.value = o.textContent = f.name; sel.appendChild(o); }
+  $('link').disabled = !sel.options.length;
+  render();
+}
+
+function render() {
+  const q = $('filter').value.toLowerCase();
+  const rows = $('rows'); rows.innerHTML = '';
+  songs.forEach((s, i) => {
+    if (q && !(s.nm || s.title).toLowerCase().includes(q)) return;   // the name you gave it, not the file name
+    const tr = document.createElement('tr'); if (s.id === playingFile) tr.className = 'playing';
+    tr.innerHTML = '<td><input type="checkbox"></td><td class="muted"></td><td></td><td class="num"></td><td class="muted"></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td><td></td>';
+    tr.querySelector('input').dataset.file = s.file;
+    const c = tr.children;
+    c[1].textContent = i + 1;
+    const nm = document.createElement('span'); nm.textContent = (s.nm || s.title) + (s.id === playingFile ? '  (current song)' : '');
+    const rb = document.createElement('button'); rb.textContent = '✎'; rb.title = 'Rename (in every folder, on every device)';
+    rb.style.cssText = 'padding:2px 7px;font-size:12px;margin-left:8px'; rb.onclick = () => renameSong(s);
+    c[2].append(nm, rb);
+    c[3].textContent = s.duration ? fmt(s.duration) : '–'; c[4].textContent = s.nm ? s.title : '';
+    c[5].textContent = s.chance == null ? '–' : s.chance.toFixed(2) + '%';
+    c[6].textContent = s.on_phone ? '✓' : 'not yet'; c[7].textContent = s.in || 0; c[8].textContent = fmtSize(s.bytes);
+    const lb = document.createElement('button'); lb.textContent = s.lyr > 0 ? '🎤 Edit' : '＋ Add';
+    lb.style.cssText = 'padding:4px 10px;font-size:12px'; lb.onclick = () => openLyrics(s); c[9].appendChild(lb);
+    const sb = document.createElement('a'); sb.textContent = '🎛'; sb.title = 'Separate parts (AI): opens the parts studio in the player';
+    sb.href = '/?studio=' + encodeURIComponent(s.file); sb.target = '_blank'; sb.style.cssText = 'margin-left:8px;text-decoration:none;font-size:15px';
+    c[9].appendChild(sb);
+    rows.appendChild(tr);
+  });
+}
+
+// Renaming a song changes its name in every folder (and All Songs) and on every
+// device. The newest change wins, the same way as lyrics. Empty = back to the file name.
+async function renameSong(s) {
+  const name = prompt(`New name for "${s.nm || s.title}" (every folder, every device). Leave empty to go back to "${s.title}":`, s.nm || s.title);
+  if (name === null) return;
+  try { const r = await post('/api/song-name', {file: s.file, name: name.trim(), t: Date.now()});
+    $('status').textContent = r.name ? `Renamed to "${r.name}" everywhere. Your devices pick it up at their next sync.` : `"${s.title}" is back to its file name everywhere.`;
+  } catch (e) { return alert(e.message); }
+  loadFolder();
+}
+
+async function upload(fileList) {
+  const files = [...fileList]; if (!files.length || !current) return;
+  let done = 0, skipped = [], saved = 0, linked = 0, already = 0;
+  for (let i = 0; i < files.length; i += 20) {       // batches of 20 so big drops don't time out
+    const fd = new FormData(); files.slice(i, i + 20).forEach(f => fd.append('files', f));
+    $('status').textContent = `Uploading… ${done} / ${files.length}`;
+    const r = await fetch('/api/upload?folder=' + encodeURIComponent(current), {method: 'POST', body: fd}).then(r => r.json());
+    done += r.saved.length + r.skipped.length + (r.linked || []).length + (r.already || []).length; skipped.push(...r.skipped);
+    saved += r.saved.length; linked += (r.linked || []).length; already += (r.already || []).length;
+  }
+  $('status').textContent = `Added ${saved} new song(s) to ${current}.` +
+    (linked ? ` ${linked} were already in ${ALL}, so they were added without a second copy.` : '') +
+    (already ? ` ${already} were already in this folder.` : '') + ' Your devices pick them up at their next sync.' +
+    (skipped.length ? ` Skipped (not audio): ${skipped.join(', ')}` : '');
+  loadFolders();
+}
+
+const drop = $('drop');
+drop.onclick = () => $('picker').click();
+$('picker').onchange = e => { upload(e.target.files); e.target.value = ''; };
+drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+drop.ondragleave = () => drop.classList.remove('over');
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); upload(e.dataTransfer.files); };
+
+$('filter').oninput = render;
+$('selAll').onclick = () => document.querySelectorAll('#rows input').forEach(c => c.checked = true);
+$('del').onclick = async () => {
+  const files = [...document.querySelectorAll('#rows input:checked')].map(c => c.dataset.file);
+  if (!files.length) return alert('Tick the songs first.');
+  const msg = current === ALL
+    ? `Delete ${files.length} song(s) for good? They are removed from every folder.\n\nNote: a phone that isn't connected right now will put them back when it next connects. To delete everywhere, use Admin on the iPhone.`
+    : `Take ${files.length} song(s) out of "${current}"? They stay in ${ALL}.`;
+  if (!confirm(msg)) return;
+  const r = await post('/api/delete', {folder: current, files});
+  $('status').textContent = current === ALL
+    ? `Deleted ${r.removed.length} song(s) from every folder. Connected devices remove them at their next sync; a device that isn't connected right now will put them back when it next connects (use Admin on the iPhone to delete everywhere).`
+    : `Took ${r.removed.length} song(s) out of "${current}". They're still in ${ALL}.`;
+  loadFolders();
+};
+$('link').onclick = async () => {
+  const files = [...document.querySelectorAll('#rows input:checked')].map(c => c.dataset.file), to = $('linkTo').value;
+  if (!files.length) return alert('Tick the songs first.');
+  const r = await post('/api/link', {folder: to, files});
+  $('status').textContent = `Added ${r.added.length} song(s) to "${to}" (no copies made)` + (files.length > r.added.length ? `; ${files.length - r.added.length} were already there.` : '.');
+  loadFolders();
+};
+$('newF').onclick = async () => {
+  const name = prompt('Name for the new folder:'); if (!name) return;
+  try { const r = await post('/api/folder-create', {name}); current = r.name; loadFolders(); } catch (e) { alert(e.message); }
+};
+$('rename').onclick = async () => {
+  const name = prompt('Rename folder:', current); if (!name || name === current) return;
+  try { const r = await post('/api/folder-rename', {old: current, new: name}); current = r.name; loadFolders(); } catch (e) { alert(e.message); }
+};
+$('delF').onclick = async () => {
+  if (!confirm(`Delete the folder "${current}"? Its ${songs.length} songs stay in ${ALL}.`)) return;
+  try { await post('/api/folder-delete', {name: current}); } catch (e) { return alert(e.message); }
+  current = null; loadFolders();
+};
+$('reset').onclick = async () => {
+  if (!confirm(`Give every song in "${current}" the same chance again?`)) return;
+  await post('/api/reset-odds', {folder: current}); $('status').textContent = 'Done. The iPhone resets this folder\'s odds at its next sync.'; loadFolder();
+};
+
+// ---------- devices (iPhone, laptop…) ----------
+async function loadDevices() {
+  const devs = await fetch('/api/devices').then(r => r.json());
+  const sel = $('device'), keep = sel.value; sel.innerHTML = '';
+  for (const d of devs) { const o = document.createElement('option'); o.value = d.id; o.textContent = d.name; sel.appendChild(o); }
+  if (keep && devs.some(d => d.id === keep)) sel.value = keep;
+  $('devPick').style.display = devs.length > 1 ? 'block' : 'none';
+}
+$('device').onchange = () => loadFolder();
+
+// ---------- noticing a restarted / updated server ----------
+// Asks the server every few seconds; if it was restarted with a newer version, this page reloads itself.
+let pcBoot = null, pageVersion = null;
+setInterval(async () => {
+  if (document.hidden) return;
+  try {
+    const r = await fetch('/api/version', {cache: 'no-store'}).then(x => x.json());
+    if (pageVersion === null) pageVersion = r.version;
+    if (pcBoot && r.boot !== pcBoot && r.version !== pageVersion) location.reload();
+    pcBoot = r.boot;
+  } catch (e) {}
+}, 5000);
+
+// ---------- library settings ----------
+let ps = null;
+async function loadSettings() {
+  ps = await fetch('/api/server-settings').then(r => r.json());
+  $('ver').textContent = 'Version ' + (ps.version_name || ps.version);
+  $('setFolder').value = ps.default_folder; $('setPort').value = ps.port;
+  $('setExts').innerHTML = '';
+  for (const e of ps.known_extensions) {
+    const l = document.createElement('label'); l.style.marginRight = '14px';
+    l.innerHTML = '<input type="checkbox"> '; l.querySelector('input').checked = ps.extensions.includes(e); l.querySelector('input').dataset.ext = e;
+    l.append(e.slice(1).toUpperCase()); $('setExts').appendChild(l);
+  }
+  $('portNote').textContent = ps.port !== ps.running_port
+    ? `Running on ${ps.running_port} now. ${ps.port} takes effect after you restart the server (close the black window and run start.bat), then run: tailscale serve --bg ${ps.port}` : '';
+}
+$('openSet').onclick = async () => { await loadSettings(); await loadDevicesForMode(); fillModePick(); $('setDlg').showModal(); };
+$('setCancel').onclick = () => $('setDlg').close();
+$('setSave').onclick = async () => {
+  const extensions = [...$('setExts').querySelectorAll('input')].filter(b => b.checked).map(b => b.dataset.ext);
+  const port = Number($('setPort').value);
+  if (port !== ps.port && !confirm(`Change the port to ${port}? After restarting the server you must run "tailscale serve --bg ${port}".`)) return;
+  try { await post('/api/server-settings', {default_folder: $('setFolder').value, extensions, port}); }
+  catch (e) { return alert(e.message); }
+  await loadSettings(); $('status').textContent = 'Library settings saved.';
+  if (!$('portNote').textContent) $('setDlg').close();
+  loadFolders();
+};
+
+
+// ---------- How the iPhone opens it: Home Screen app or Safari ----------
+let devices = [];
+function lastIphone() {
+  return devices.filter(d => d.ios).sort((a, b) => (b.received || 0) - (a.received || 0))[0];
+}
+function modeNowText(short) {
+  const mode = ps.iphone_mode === 'safari' ? 'Safari website' : 'Home Screen app', d = lastIphone();
+  const seen = d ? `Your iPhone last opened it as ${d.opened_as === 'app' ? 'the <b>Home Screen app</b>' : d.opened_as === 'safari' ? 'a <b>Safari website</b>' : '(unknown: update the app)'}, ${new Date(d.received * 1000).toLocaleString()}.` : 'No iPhone has connected yet.';
+  const mismatch = d && d.opened_as && (d.opened_as === 'app') !== (ps.iphone_mode !== 'safari')
+    ? ` <span style="color:#ffcf7a">That doesn't match the setting: ${ps.iphone_mode === 'safari' ? 'delete the Home Screen icon and use Safari' : 'add it to the Home Screen and open it from the icon'} (steps below).</span>` : '';
+  return short ? `Now: <b>${mode}</b>. ${seen}` : `This PC is set to <b>${mode}</b>. ${seen}${mismatch}`;
+}
+async function loadDevicesForMode() { devices = await fetch('/api/devices').then(r => r.json()).catch(() => []); }
+function fillModePick() {
+  for (const r of document.querySelectorAll('input[name=imode]')) r.checked = r.value === (ps.iphone_mode || 'app');
+  $('modeNow').innerHTML = modeNowText(true);
+}
+for (const r of document.querySelectorAll('input[name=imode]')) r.onchange = async () => {
+  try { await post('/api/server-settings', {iphone_mode: r.value}); } catch (e) { return alert(e.message); }
+  await loadSettings(); fillModePick();
+  $('status').textContent = r.value === 'app' ? 'iPhone mode: Home Screen app.' : 'iPhone mode: Safari website.';
+  if ($('modeDlg').open) fillModeDlg();
+};
+const MODE_SIMPLE = `
+  <h3>📱 Home Screen app (recommended)</h3>
+  <p>Shuffle Player gets its own icon, like any other app. Tap it and it opens full screen. Your songs are kept on the phone, so music plays even with no internet, anywhere.</p>
+  <h3>🧭 Safari website</h3>
+  <p>You open Shuffle Player in Safari, like a website. It still plays music, but you see Safari's address bar, and if you don't use Safari for about a week, the iPhone may delete the songs it saved, so they'd download again.</p>
+  <h3>Which should I pick?</h3>
+  <p><b>Pick the Home Screen app</b> unless you have a reason not to. Safari is handy for a quick look, or on a phone where you don't want another icon.</p>
+  <h3>How to set it up</h3>
+  <p><b>App:</b> on the iPhone, open Safari, go to your Shuffle Player address, tap <b>Share</b> → <b>Add to Home Screen</b> → <b>Add</b>. From then on, open it with the new icon.<br>
+  <b>Safari:</b> open your Shuffle Player address in Safari (bookmark it to find it again). That's it.</p>`;
+const MODE_DETAILED = `
+  <h3>What the setting changes</h3>
+  <ul>
+    <li><b>Home Screen app:</b> the PC sends the app with <code>apple-mobile-web-app-capable</code> and a manifest with <code>"display": "standalone"</code>. Added with <b>Add to Home Screen</b>, it opens in its own window. In a Safari tab, the app shows a banner explaining how to add it.</li>
+    <li><b>Safari website:</b> those tags are left out and the manifest says <code>"display": "browser"</code>, so a Home Screen icon opens Safari. No banner is shown.</li>
+    <li>An icon that's already on the Home Screen keeps the behaviour it had when it was added. On iOS 26 the Add to Home Screen sheet also has an <b>Open as Web App</b> switch, which decides it for that icon.</li>
+  </ul>
+  <h3>Differences</h3>
+  <table>
+    <tr><th></th><th>Home Screen app</th><th>Safari website</th></tr>
+    <tr><td>Opens from</td><td>Its own icon, full screen, its own card in the app switcher</td><td>A Safari tab (address bar and tabs showing)</td></tr>
+    <tr><td>Offline (no connection)</td><td>Yes, needs the Tailscale <code>https://</code> address</td><td>Yes, same requirement</td></tr>
+    <tr><td>Downloaded songs kept</td><td>Kept by the app. Days count only when you use the app</td><td>Safari may delete a site's saved data after 7 days of using Safari without visiting it; songs then download again</td></tr>
+    <tr><td>Lock screen, AirPods, background play</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Siri / Shortcuts</td><td><code>webapp://</code> opens the app; folder shortcuts work</td><td>A Shortcut can open the address in Safari</td></tr>
+    <tr><td>Storage</td><td colspan="2">Separate: the app and Safari each keep their own downloads, odds and settings. A new one starts from the PC's newest backup, then downloads the songs again.</td></tr>
+    <tr><td>Updates</td><td colspan="2">Both update the same way: from the PC, automatically.</td></tr>
+  </table>
+  <h3>How each is set up</h3>
+  <p><b>Home Screen app:</b></p>
+  <ol>
+    <li>Start the PC server (start.bat) and make sure Tailscale is on, on the PC and the iPhone.</li>
+    <li>On the iPhone, open <b>Safari</b> and go to your Tailscale address (<code>https://…ts.net</code>).</li>
+    <li>Tap <b>Share</b> → <b>Add to Home Screen</b>. On iOS 26, keep <b>Open as Web App</b> on. Tap <b>Add</b>.</li>
+    <li>Open it from the icon from now on. The first time, it restores your odds and settings from the PC and downloads the songs.</li>
+  </ol>
+  <p><b>Safari website:</b></p>
+  <ol>
+    <li>Choose <b>Safari website</b> here.</li>
+    <li>On the iPhone, open your Tailscale address in Safari and bookmark it (Share → Add Bookmark).</li>
+    <li>If an old Home Screen icon still opens the app, long-press it → <b>Remove App</b> → <b>Delete from Home Screen</b>, so you don't end up with two separate copies.</li>
+  </ol>
+  <p class="muted">Switching later is safe: your odds and places are backed up to this PC from either one. Only the downloaded songs are downloaded again.</p>`;
+function fillModeDlg() {
+  $('modeNowBox').innerHTML = modeNowText(false);
+  $('modeSimple').innerHTML = MODE_SIMPLE; $('modeDetailed').innerHTML = MODE_DETAILED;
+}
+$('modeSeg').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  $('modeSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+  $('modeSimple').hidden = b.dataset.v !== 'simple'; $('modeDetailed').hidden = b.dataset.v === 'simple';
+};
+$('modeInfo').onclick = async () => { await loadDevicesForMode(); fillModeDlg(); $('modeDlg').showModal(); };
+$('modeClose').onclick = () => $('modeDlg').close();
+
+// ---------- folder icon ----------
+async function shrinkImage(file) {   // square 600x600 JPEG, same as the phone makes
+  const img = await createImageBitmap(file), side = Math.min(img.width, img.height), c = document.createElement('canvas');
+  c.width = c.height = 600;
+  c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 600, 600);
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+}
+$('coverSet').onclick = () => $('coverFile').click();
+$('coverFile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  let blob; try { blob = await shrinkImage(file); } catch (err) { return alert("Couldn't read that picture. Try a JPEG or PNG."); }
+  const r = await fetch('/api/folder-cover?folder=' + encodeURIComponent(current), {method: 'POST', headers: {'Content-Type': 'image/jpeg'}, body: blob});
+  $('status').textContent = r.ok ? 'Icon changed. Your devices pick it up at their next sync.' : 'Could not save the icon.';
+  loadFolder();
+};
+$('coverDel').onclick = async () => {
+  if (!confirm(`Remove the icon from "${current}"?`)) return;
+  await post('/api/folder-cover-remove', {name: current}); $('status').textContent = 'Icon removed.'; loadFolder();
+};
+
+// ---------- lyrics ----------
+let lyrSongNow = null;
+async function openLyrics(s) {
+  lyrSongNow = s; $('lyrSong').textContent = s.nm || s.title;
+  const r = await fetch('/api/lyrics?file=' + encodeURIComponent(s.file)).then(x => x.json());
+  $('lyrText').value = r.text || '';
+  $('lyrInfo').textContent = r.t > 0 ? 'Last changed ' + new Date(r.t).toLocaleString() : 'No lyrics yet';
+  $('lyrDownload').style.display = r.t > 0 ? '' : 'none';
+  $('lyrDownload').href = '/api/lyrics/download?file=' + encodeURIComponent(s.file);
+  $('lyrDlg').showModal();
+}
+$('lyrImport').onclick = () => $('lyrFile').click();
+async function lyricsFromFile(f) {
+  if (!f) return;
+  if (!/\.(txt|lrc)$/i.test(f.name) && !/^text\//.test(f.type)) { alert('Only .txt or .lrc files can be added as lyrics.'); return; }
+  $('lyrText').value = (await f.text()).replace(/^\uFEFF/, ''); $('lyrInfo').textContent = `Added "${f.name}". Press Save to keep it.`;
+}
+$('lyrFile').onchange = () => { const f = $('lyrFile').files[0]; $('lyrFile').value = ''; lyricsFromFile(f); };
+// Drag a .txt / .lrc file onto the lyrics window: an "add file" overlay shows, drop to add it.
+(() => {
+  const dlg = $('lyrDlg'), ov = document.createElement('div');
+  ov.className = 'dropov'; ov.innerHTML = '<div><b>📄 Drop to add lyrics</b><small>.txt or .lrc</small></div>'; dlg.appendChild(ov);
+  let depth = 0;
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  dlg.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); depth++; ov.classList.add('on'); });
+  dlg.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; });
+  dlg.addEventListener('dragleave', e => { if (!hasFiles(e)) return; if (--depth <= 0) { depth = 0; ov.classList.remove('on'); } });
+  dlg.addEventListener('drop', e => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); depth = 0; ov.classList.remove('on'); lyricsFromFile(e.dataTransfer.files[0]); });
+})();
+$('lyrCancel').onclick = () => $('lyrDlg').close();
+async function saveLyricsPC(text) {
+  const r = await post('/api/lyrics', {file: lyrSongNow.file, text, t: Date.now()});
+  $('lyrDlg').close(); $('status').textContent = text.trim() ? `Saved the lyrics for "${lyrSongNow.title}".` : `Deleted the lyrics for "${lyrSongNow.title}".`;
+  loadFolder(current);
+  return r;
+}
+$('lyrSave').onclick = () => saveLyricsPC($('lyrText').value);
+$('lyrDelete').onclick = () => { if (confirm('Delete these lyrics (everywhere)?')) saveLyricsPC(''); };
+
+// ---------- duplicates ----------
+$('openDup').onclick = () => { $('dupDlg').showModal(); loadDups(); };
+$('dupClose').onclick = () => $('dupDlg').close();
+async function loadDups() {
+  const box = $('dupList'); box.textContent = 'Looking… (big libraries take a moment)';
+  const d = await fetch('/api/duplicates').then(r => r.json());
+  if (!d.groups.length) { box.innerHTML = '<p>No duplicates found. 🎉</p>'; return; }
+  box.innerHTML = '';
+  d.groups.forEach((g, gi) => {
+    const div = document.createElement('div'); div.style.cssText = 'border-top:1px solid #333;padding:12px 0';
+    g.forEach((s, i) => {
+      const l = document.createElement('label'); l.style.cssText = 'display:block;margin:6px 0';
+      l.innerHTML = `<input type="radio" name="g${gi}" ${i === 0 ? 'checked' : ''}> <b></b> <span class="muted"></span>`;
+      l.querySelector('input').value = s.file; l.querySelector('b').textContent = s.file;
+      l.querySelector('span').textContent = ` · ${fmt(s.duration)} · ${fmtSize(s.bytes)} · in ${s.folders.length ? s.folders.join(', ') : 'no other folders'}${i && s.identical ? ' · identical file' : ''}`;
+      div.appendChild(l);
+    });
+    const b = document.createElement('button'); b.className = 'primary'; b.textContent = 'Merge – keep the ticked one';
+    b.onclick = async () => {
+      const keep = div.querySelector('input:checked').value, remove = g.map(s => s.file).filter(f => f !== keep);
+      if (!confirm(`Keep "${keep}" and delete ${remove.length} other cop${remove.length === 1 ? 'y' : 'ies'}? Folders that had them get "${keep}" instead.`)) return;
+      try { await post('/api/merge', {keep, remove}); } catch (e) { return alert(e.message); }
+      $('status').textContent = `Merged into "${keep}".`; loadDups(); loadFolders();
+    };
+    div.appendChild(b); box.appendChild(div);
+  });
+}
+
+loadSettings(); loadDevices().then(loadFolders);
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+# Your own music and data: this repository is public, so these never go in
+/music/*
+!/music/.keep
+/lyrics/
+/device-backups/
+/exports/
+/separations/
+/library-data.json*
+/server-settings.json*
+/phone-backup.json*
+
+# Keys and passwords
+.env*
+*.pem
+*.key
+
+# Made by the tools
+__pycache__/
+*.pyc
+*.zip
+node_modules/
+/dev/venv/
+/dev/run/
+/dev/tmp/
+/dev/out/
+/dev/bench/*.json
+/dev/bench/*.txt
+/dev/bench/*.log
+/dev/bench/*.mp3

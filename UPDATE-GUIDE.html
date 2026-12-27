@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuffle Player – Update Guide</title>
+<style>
+  :root { --bg:#fbfaf8; --text:#1d1d1f; --muted:#6b6b70; --line:#e6e3de; --accent:#d9474d; --code:#f1eee9; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141518; --text:#ececee; --muted:#9a9aa2; --line:#2a2b30; --accent:#ff6b70; --code:#1f2126; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 28px 20px 80px; }
+  h1 { font-size: 30px; line-height:1.2; margin: 0 0 6px; }
+  h2 { font-size: 21px; margin: 44px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 26px 0 6px; }
+  .lede { color: var(--muted); margin: 0 0 18px; }
+  code, kbd { font-family: ui-monospace, Consolas, monospace; font-size: .9em; background: var(--code); padding: 1px 6px; border-radius: 5px; overflow-wrap:anywhere; }
+  pre { background: var(--code); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 14px; }
+  pre code { background:none; padding:0; }
+  ol, ul { padding-left: 22px; } li { margin: 6px 0; }
+  .note { border-left: 4px solid var(--accent); padding: 8px 14px; margin: 16px 0; background: var(--code); border-radius: 0 8px 8px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; margin: 10px 0; }
+  td, th { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  nav { background: var(--code); border-radius: 10px; padding: 12px 18px; margin: 18px 0; }
+  nav ol { margin: 4px 0; } a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Shuffle Player: how to install an update</h1>
+<p class="lede">Every step, starting with everything closed: the app on your phone, the browser, Command Prompt, and Tailscale on both your phone and PC. All you need is Wi-Fi. It takes about 10 minutes.</p>
+
+<div class="note"><b>What an update keeps:</b> your songs, folders, shuffle odds, your place in every folder, phone-only song names and settings. Nothing is downloaded to your phone again. An update only replaces the program files (<code>server.py</code>, <code>start.bat</code>, <code>requirements.txt</code>, the <code>web</code> folder and the guides). Your <code>music</code> folder, <code>lyrics</code> folder, <code>exports</code> folder, <code>separations</code> folder (temporary AI parts), <code>device-backups</code>, <code>server-settings.json</code> and <code>library-data.json</code> aren't in the zip, so they can't be overwritten.</div>
+
+<nav><b>Steps</b>
+<ol>
+  <li><a href="#a">Download the update on your PC</a></li>
+  <li><a href="#b">Stop the old version</a></li>
+  <li><a href="#c">Make a safety copy</a></li>
+  <li><a href="#d">Copy the new files in</a></li>
+  <li><a href="#e">Start the new version</a></li>
+  <li><a href="#f">Turn on Tailscale on the PC and check the secure address</a></li>
+  <li><a href="#g">Check the version on the PC</a></li>
+  <li><a href="#h">Update the iPhone</a></li>
+  <li><a href="#i">Update the laptop app (if you use one)</a></li>
+  <li><a href="#j">If something goes wrong</a></li>
+</ol></nav>
+
+<h2 id="a">1. Download the update on your PC</h2>
+<ol>
+  <li>Turn on your PC and sign in.</li>
+  <li>Open <b>Microsoft Edge</b> or <b>Google Chrome</b> (Start menu → type <code>Edge</code> → Enter).</li>
+  <li>Go to <b>claude.ai</b> and sign in. In the left sidebar, open the chat where you got the update.</li>
+  <li>Scroll to the <b>newest</b> <b>ShufflePlayer.zip</b> in the chat (the one in the last message about the update) and click it to download. It goes to your <b>Downloads</b> folder.</li>
+  <li>Open <b>File Explorer</b> (press <kbd>Windows</kbd>+<kbd>E</kbd>) → click <b>Downloads</b> on the left.
+    <br>If the PC already has an old <b>ShufflePlayer.zip</b>, the new one may be called <b>ShufflePlayer (1).zip</b>. Use the one with the newest <b>Date modified</b>.</li>
+  <li>Right-click the zip → <b>Extract All…</b>. Leave the location as it is, keep <b>"Show extracted files when complete"</b> ticked, and click <b>Extract</b>. If Windows asks about replacing files from an older extraction, choose <b>Replace the files in the destination</b>.</li>
+  <li>A window opens. <b>Keep double-clicking the ShufflePlayer folder until you see <code>server.py</code>, <code>start.bat</code> and the <code>web</code> folder.</b> (Extracting usually creates <code>Downloads\ShufflePlayer\ShufflePlayer</code>.) Leave this window open. This is the <b>NEW</b> window.</li>
+</ol>
+
+<h2 id="b">2. Stop the old version</h2>
+<ol>
+  <li>Look along the taskbar at the bottom of the screen for a black <b>Shuffle Player</b> window. If it starts automatically (setup guide Part 7), it's there, possibly minimised.</li>
+  <li>If it's there, click it to bring it up, then click its <b>X</b> (top right). If Windows asks to terminate it, say yes. If you can't find it, it isn't running. Move on.</li>
+</ol>
+<p>This matters because Windows won't replace files that a running program is using.</p>
+
+<h2 id="c">3. Make a safety copy (1 minute; lets you go back if anything breaks)</h2>
+<ol>
+  <li>Press <kbd>Windows</kbd>+<kbd>E</kbd> to open a <b>second</b> File Explorer window. Click in the address bar at the top, type <code>C:\ShufflePlayer</code> and press Enter. (Use your own location if you put it somewhere else.) This is the <b>APP</b> window.</li>
+  <li>Right-click an empty space on your <b>Desktop</b> → <b>New</b> → <b>Folder</b> → name it <code>ShufflePlayer backup</code> plus today's date.</li>
+  <li>In the <b>APP</b> window, hold <kbd>Ctrl</kbd> and click <code>server.py</code>, <code>start.bat</code>, <code>requirements.txt</code> and the <code>web</code> folder. Press <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+  <li>Open the new Desktop folder and press <kbd>Ctrl</kbd>+<kbd>V</kbd>. <b>Don't</b> copy the <code>music</code> folder; it's big and the update doesn't touch it.</li>
+</ol>
+
+<h2 id="d">4. Copy the new files in</h2>
+<ol>
+  <li>Go to the <b>NEW</b> window (the one showing <code>server.py</code> inside Downloads).</li>
+  <li>Click an empty white space in it, press <kbd>Ctrl</kbd>+<kbd>A</kbd> (selects everything), then <kbd>Ctrl</kbd>+<kbd>C</kbd> (copies).</li>
+  <li>Go to the <b>APP</b> window (<code>C:\ShufflePlayer</code>). Click an empty white space <b>inside</b> it (not on a folder) and press <kbd>Ctrl</kbd>+<kbd>V</kbd>.</li>
+  <li>Windows says <b>"The destination has … files with the same names"</b>. Click <b>Replace the files in the destination</b>.</li>
+  <li>Check it worked: right-click <code>server.py</code> in the APP window → <b>Open with</b> → <b>Notepad</b>. Near the top, the line <code>APP_VERSION = "…"</code> should show the new version number (the one I gave you with the update). Close Notepad <b>without saving</b>.</li>
+</ol>
+<div class="note"><b>Wrong place check:</b> if you now see a folder <code>C:\ShufflePlayer\ShufflePlayer</code>, you pasted the folder instead of its contents. Delete that inner <code>ShufflePlayer</code> folder (only the inner one!) and redo this step from inside the NEW window.</div>
+
+<h2 id="e">5. Start the new version</h2>
+<div class="note"><b>2026.11.13 ALPHA changes how songs are stored, once, automatically.</b> The first time the new version starts, every song file moves into a new folder <code>music\All Songs</code>, and your other folders keep a hidden list of their songs instead of copies. The same song in two folders is kept once (if the copies had different names, one name is kept and the app carries its chances over). It can take a minute with a big library. Your shuffle odds, pins and places in songs aren't affected. <b>Back up <code>C:\ShufflePlayer\music</code> first if you want to be extra safe</b> (copy it somewhere else).</div>
+
+<ol>
+  <li>In the APP window, double-click <b>start.bat</b>.</li>
+  <li>If <b>"Windows protected your PC"</b> appears: <b>More info</b> → <b>Run anyway</b> (it does this for newly copied files).</li>
+  <li>A black window opens. It may spend a minute installing add-ons, which is normal after an update. Wait until it shows:
+<pre><code> Shuffle Player 1.26.1.7 BETA is running. Leave this window open.</code></pre>
+  The number should be the new version.</li>
+  <li>Leave it open (you can minimise it).</li>
+</ol>
+
+<h2 id="f">6. Turn on Tailscale on the PC and check the secure address</h2>
+<ol>
+  <li>Press <kbd>Windows</kbd>, type <code>Tailscale</code>, press Enter. Nothing big opens; Tailscale lives in the <b>system tray</b> (bottom-right corner, next to the clock; click the <b>^</b> arrow if you don't see its icon).</li>
+  <li>Click the Tailscale icon. If it shows <b>Connect</b> or <b>Log in</b>, click it and sign in with your usual account. When connected, the menu shows your account and devices.</li>
+  <li>Press <kbd>Windows</kbd>, type <code>cmd</code>, press Enter. A Command Prompt opens.</li>
+  <li>Type this and press Enter:
+<pre><code>tailscale serve status</code></pre>
+  You should see your address, something like:
+<pre><code>https://my-pc.tail1a2b3c.ts.net (tailnet only)
+|-- / proxy http://127.0.0.1:8080</code></pre>
+  </li>
+  <li>If instead it says there's nothing being served, type this and press Enter:
+<pre><code>tailscale serve --bg 8080</code></pre>
+  (Use your own port if you changed it in Library settings.)</li>
+  <li>Close Command Prompt (type <code>exit</code> and press Enter, or click X).</li>
+</ol>
+
+<h2 id="g">7. Check the version on the PC</h2>
+<ol>
+  <li>In Edge or Chrome, go to <code>http://localhost:8080/manage</code>.</li>
+  <li>At the bottom of the left side, under <b>THIS PC</b>, it should say <b>Version</b> and the new number.</li>
+  <li>If you left this page (or the app in Brave) open from before, there's no need to reload: within about 5 seconds of the server starting, it notices and updates itself (the app waits until nothing is playing; while a song plays it shows "Update ready" instead).</li>
+  <li>If it still shows the old number, press <kbd>Ctrl</kbd>+<kbd>F5</kbd> to reload properly. If it's still old, the black window is running from a different folder, or step 4 didn't replace the files. Go back to step 2.</li>
+</ol>
+
+<h2 id="h">8. Update the iPhone</h2>
+<ol>
+  <li>Unlock your iPhone and open the <b>Tailscale</b> app. Tap the switch so it shows <b>Connected</b> (sign in with the same account if asked). A small <b>VPN</b> badge appears at the top of the screen.</li>
+  <li>Go to the home screen and open <b>Shuffle</b>. Wait about 5 seconds while it checks your PC.</li>
+  <li>The grey line under "Your Library" should change to <b>"Update ready – tap ⚙ then Update now"</b>. Tap <b>⚙</b>, then <b>Update now</b> in the yellow box. The app reloads in a second or two.</li>
+  <li>If you don't see "Update ready": wait 10 seconds with the app open (it's fetching the update in the background), then swipe up from the bottom of the screen and pause to open the app switcher, swipe <b>Shuffle</b> up and off the screen to close it, and open it again from the home screen. If it's still the old version, do this once or twice more.</li>
+  <li>From 2026.11.13.1 ALPHA on, the app updates <b>by itself</b> (when nothing is playing) as soon as it sees a newer version on your PC.</li>
+  <li><b>Last resort</b> if it still won't update after 3 tries: in Settings → Downloads &amp; sync, tap <b>Sync now</b> first (this backs up your odds and places to the PC). Close the app on your laptop. Then long-press the Shuffle icon → <b>Remove App</b> → <b>Delete from Home Screen</b>, and add it again (Part 6 of the Setup Guide). It restores from the PC's backup and downloads the songs again.</li>
+  <li><b>Check it:</b> tap <b>⚙</b> → scroll to the bottom → <b>About</b> should say <b>This app: (new version) · PC library: (new version)</b>, with both numbers the same.</li>
+  <li>Close Settings and play something to make sure it works. Your folders, songs, odds, place in each folder and renamed songs should all be as you left them.</li>
+</ol>
+<p>You can leave Tailscale on (it barely uses battery) or switch it off. The app plays downloaded songs either way, and it only needs Tailscale to sync with your PC.</p>
+
+<h2 id="i">9. Update the laptop app (if you use one)</h2>
+<ol>
+  <li>If it's a different computer from the library PC, open <b>Tailscale</b> on it first (step 6, parts 1–2).</li>
+  <li>Open the <b>Shuffle</b> app from the taskbar or Start menu.</li>
+  <li>Same as the phone: <b>⚙ → Update now</b> if it offers it. Otherwise close the app window and open it again, or press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> inside it.</li>
+  <li>Check <b>⚙ → About</b> shows the new version for both numbers.</li>
+</ol>
+
+<h2 id="j">10. If something goes wrong</h2>
+<table>
+<tr><th>Problem</th><th>Fix</th></tr>
+<tr><td>Windows says a file is in use and won't replace it</td><td>The old black window is still running. Close it (step 2) and paste again.</td></tr>
+<tr><td>start.bat opens and closes immediately</td><td>Open Command Prompt, type <code>cd C:\ShufflePlayer</code> and press Enter, then type <code>start.bat</code> and press Enter. The error stays on screen. "python is not recognized" means Python needs reinstalling with "Add to PATH" ticked (setup guide Part 1).</td></tr>
+<tr><td>The black window shows an error</td><td>Go back to the old version (last row) and send me what the window says.</td></tr>
+<tr><td>Phone says "Can't reach your PC"</td><td>Check that Tailscale is <b>Connected</b> on both the phone and the PC, the black window is open, and <code>tailscale serve status</code> shows your address (step 6).</td></tr>
+<tr><td>Phone still shows the old version after closing and reopening twice</td><td>Open <b>Safari</b> on the phone and go to your <code>https://….ts.net</code> address. If it shows the new version there (⚙ → About), the home-screen app will catch up the next time it opens. As a last resort, delete the Shuffle icon and add it again from Safari (setup guide Part 6). That re-downloads the songs, but your odds, places and names come back from the PC backup.</td></tr>
+<tr><td>Phone shows "This app" newer than "PC library"</td><td>The PC is still running the old files. Redo steps 2, 4 and 5.</td></tr>
+<tr><td>I want the old version back</td><td>Close the black window. Open your <code>ShufflePlayer backup</code> folder on the Desktop, select everything, <kbd>Ctrl</kbd>+<kbd>C</kbd>, go to <code>C:\ShufflePlayer</code>, <kbd>Ctrl</kbd>+<kbd>V</kbd> → <b>Replace the files in the destination</b>. Run start.bat, then on the phone close and reopen the app twice.</td></tr>
+</table>
+<p>Once everything works, you can delete the zip and extracted folder from Downloads. Keep the Desktop backup until you're happy with the new version.</p>
+</main>
+</body>
+</html>

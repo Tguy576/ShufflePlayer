@@ -1,0 +1,3 @@
+for (let i = 0; i < 300 && (syncing || !st || lib.folders.length < 10); i++) await new Promise(r => setTimeout(r, 100)); await new Promise(r => setTimeout(r, 1500));
+const o = {}; let t = 0; for (let k = 0; k < 5; k++) { while (syncing) await new Promise(r => setTimeout(r, 10)); const a = performance.now(); await sync(); window.flushSaves && flushSaves(); t += performance.now() - a; } o.syncNothingChanged = Math.round(t / 5);
+showFolder(allFolder().id); await new Promise(r => setTimeout(r, 300)); o.elements = document.querySelectorAll('#songList *').length; o.rows = document.querySelectorAll('#songList .song').length; return o;

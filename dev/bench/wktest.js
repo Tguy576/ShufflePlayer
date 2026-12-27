@@ -1,0 +1,2 @@
+(async()=>{const w=await require('./wk.js').open();try{for(const p of [8101,8102]){await w.goto(`http://localhost:${p}/`);await new Promise(r=>setTimeout(r,5000));
+console.log(await w.run(`return [navigator.userAgent.slice(0,40),innerWidth,innerHeight,IS_SAFARI,IS_PHONE,CAN_STORE,lib.folders.length,navigator.hardwareConcurrency,typeof OfflineAudioContext, typeof AudioWorkletNode, performance.now()%1, APP_VERSION]`));}}catch(e){console.log(e)}await w.close()})()

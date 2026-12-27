@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Shuffle Player",
+  "short_name": "Shuffle",
+  "description": "Your own music player with smart shuffle, synced from your PC.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101114",
+  "theme_color": "#101114",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    {"src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
