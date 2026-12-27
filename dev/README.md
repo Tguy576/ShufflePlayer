@@ -17,6 +17,8 @@ node dev/bench/verify.js   compares both versions screen by screen
 node dev/bench/sess.js     the A–B session
 node dev/bench/reopen2.js new 8102   closing and reopening in the middle of a song
 node dev/bench/update.js   updating over an older copy
+node dev/bench/loose.js    the ⚠️ on songs that aren't in any folder
+node dev/bench/eqlook.js   the numbers above the equalizer sliders, on five phone sizes
 ```
 
 These need Node with Playwright, `ffmpeg` and `curl`. The Safari-like tests (`wk.js`, `loop.sh`) also need `WebKitWebDriver` and `Xvfb`.

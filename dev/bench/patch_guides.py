@@ -3,8 +3,15 @@ def go(f, reps):
     s=open(DEV+'/base/'+f,encoding='utf-8',newline='').read(); cr='\r\n' in s; s=s.replace('\r\n','\n')
     for a,b in reps: assert s.count(a)==1,(f,s.count(a),a[:60]); s=s.replace(a,b)
     open(APP+'/'+f,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if cr else s)
-go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.7 BETA is running.')])
-go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new12617">What's new in 1.26.1.7 BETA</h2>
+go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.8 BETA is running.')])
+go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new12618">What's new in 1.26.1.8 BETA</h2>
+<ul>
+  <li><b>⚠️ in front of a song</b> means it isn't in any folder. You see it in All Songs and in the Songs view on the main menu. Add the song to a folder (⋯ → <b>Add to folders</b>) and it goes away.</li>
+  <li><b>Fixed:</b> the numbers above the equalizer sliders no longer run into each other.</li>
+  <li><b>Fixed:</b> in the advanced equalizer on small iPhones, the text at the bottom covered the buttons.</li>
+</ul>
+
+<h2 id="new12617">What's new in 1.26.1.7 BETA</h2>
 <ul>
   <li><b>Loop part of a song:</b> the new <b>A–B</b> button next to ☆ on Now Playing. Place two spots in the editor, tap Finish, and that part plays in its own player until you tap <b>End Session</b>.</li>
   <li><b>The session has its own speed</b>, from 0.01x to 10x, in hundredths.</li>
