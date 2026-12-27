@@ -3,8 +3,13 @@ def go(f, reps):
     s=open(DEV+'/base/'+f,encoding='utf-8',newline='').read(); cr='\r\n' in s; s=s.replace('\r\n','\n')
     for a,b in reps: assert s.count(a)==1,(f,s.count(a),a[:60]); s=s.replace(a,b)
     open(APP+'/'+f,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if cr else s)
-go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.8 BETA is running.')])
-go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new12618">What's new in 1.26.1.8 BETA</h2>
+go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.9 BETA is running.')])
+go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new12619">What's new in 1.26.1.9 BETA</h2>
+<ul>
+  <li><b>Tap ⚠️</b> in front of a song to see what it means: the song isn't in a folder. Tap anywhere to close the little box.</li>
+</ul>
+
+<h2 id="new12618">What's new in 1.26.1.8 BETA</h2>
 <ul>
   <li><b>⚠️ in front of a song</b> means it isn't in any folder. You see it in All Songs and in the Songs view on the main menu. Add the song to a folder (⋯ → <b>Add to folders</b>) and it goes away.</li>
   <li><b>Fixed:</b> the numbers above the equalizer sliders no longer run into each other.</li>
