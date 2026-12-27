@@ -27,3 +27,4 @@ node_modules/
 /dev/bench/*.txt
 /dev/bench/*.log
 /dev/bench/*.mp3
+/wk*.json

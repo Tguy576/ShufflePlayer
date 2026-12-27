@@ -1,0 +1,6 @@
+// readme_shots.js: the pictures of the A–B session and its editor for the GitHub page
+const {chromium}=require('playwright'),OUT=require('path').join(__dirname,'../../screenshots/');
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),g=await(await b.newContext({viewport:{width:440,height:956},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:'block'})).newPage();await g.goto('http://localhost:8102/');await g.waitForFunction('typeof st!=="undefined"&&st&&!syncing&&lib.folders.length>9',null,{timeout:30000});const E=x=>g.evaluate(x);
+ await E(`(async()=>{backup=()=>{};changeSetting('bg','#b57bff');changeSetting('accent','#ff6fb5');applyLook();const f=lib.folders.find(f=>f.name==='Real');st.active=f.id;st.folders[f.id].current=f.songs[0].id;await loadCurrent(true);LP=null;startSession(track.sid,52,158,true);setLpSpeed(0.75,0);await new Promise(r=>setTimeout(r,2500));goTo(118);await new Promise(r=>setTimeout(r,1200));pausePressed()})()`);await g.waitForTimeout(800);
+ await E("$('toast').style.display='none';0");await g.screenshot({path:OUT+'ab-session.png'});
+ await E("$('lpEdit').click();0");await g.waitForFunction('ce.peaks');await g.waitForTimeout(500);await g.screenshot({path:OUT+'ab-editor.png'});await b.close()})();

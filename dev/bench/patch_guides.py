@@ -3,8 +3,17 @@ def go(f, reps):
     s=open(DEV+'/base/'+f,encoding='utf-8',newline='').read(); cr='\r\n' in s; s=s.replace('\r\n','\n')
     for a,b in reps: assert s.count(a)==1,(f,s.count(a),a[:60]); s=s.replace(a,b)
     open(APP+'/'+f,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if cr else s)
-go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.9 BETA is running.')])
-go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new12619">What's new in 1.26.1.9 BETA</h2>
+go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.10 BETA is running.')])
+go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126110">What's new in 1.26.1.10 BETA</h2>
+<ul>
+  <li><b>A–B has a Reset button</b> next to the speed: it goes straight back to A.</li>
+  <li><b>Repeat or Stop at B:</b> choose it in the A–B editor. With <b>Stop at B</b> the part plays once and stops; press play to hear it again from A.</li>
+  <li><b>The ⚠️ box</b> no longer blocks the buttons at the top and the mini player.</li>
+  <li><b>The ⋯ menu</b> opens up to the middle of the screen.</li>
+  <li><b>The song slider</b> on the lyrics screen and in the advanced equalizer shows the part that has played in white.</li>
+</ul>
+
+<h2 id="new12619">What's new in 1.26.1.9 BETA</h2>
 <ul>
   <li><b>Tap ⚠️</b> in front of a song to see what it means: the song isn't in a folder. Tap anywhere to close the little box.</li>
 </ul>
@@ -37,7 +46,7 @@ go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new12619">What's new in 
 </ul>
 
 <h2 id="new12614">'''),
- ('  <li><b>A–B loop</b>: turn on in Settings → Player. An <b>A–B</b> button appears on Now Playing. Each time you turn it on, you pick A, B, and whether to repeat or stop at B.</li>','  <li><b>A–B</b> (next to ☆ on Now Playing): loops part of a song. Slide the timeline to a spot and tap <b>Set</b>, do the same for the second spot, then tap <b>Finish</b>. The part plays in its own player, with a speed from 0.01x to 10x. <b>Edit placement</b> goes back to the editor; <b>End Session</b> goes back to the normal player.</li>'),
+ ('  <li><b>A–B loop</b>: turn on in Settings → Player. An <b>A–B</b> button appears on Now Playing. Each time you turn it on, you pick A, B, and whether to repeat or stop at B.</li>','  <li><b>A–B</b> (next to ☆ on Now Playing): loops part of a song. Slide the timeline to a spot and tap <b>Set</b>, do the same for the second spot, then tap <b>Finish</b>. Choose <b>Repeat</b> or <b>Stop at B</b> there too. The part plays in its own player, with a speed from 0.01x to 10x. <b>Reset</b> goes straight back to A. <b>Edit placement</b> goes back to the editor; <b>End Session</b> goes back to the normal player.</li>'),
  ("Appears when you change a library setting (loose-song folder, file types, port).","Appears when you change a library setting (file types, port)."),
  ("<tr><td><b>Folder for loose songs</b></td><td>Songs dropped straight into the <code>music</code> folder (not inside a folder) are moved into this folder.</td></tr>\n","")])
 print('guides ok')

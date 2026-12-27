@@ -18,7 +18,15 @@ node dev/bench/sess.js     the A–B session
 node dev/bench/reopen2.js new 8102   closing and reopening in the middle of a song
 node dev/bench/update.js   updating over an older copy
 node dev/bench/loose.js    the ⚠️ on songs that aren't in any folder
+node dev/bench/bars.js     the played part is white on every song slider
+node dev/bench/menu.js     the height of the ⋯ menu
+node dev/bench/abshots.js  pictures of the A–B session and editor on four phone sizes
 node dev/bench/eqlook.js   the numbers above the equalizer sliders, on five phone sizes
 ```
 
 These need Node with Playwright, `ffmpeg` and `curl`. The Safari-like tests (`wk.js`, `loop.sh`) also need `WebKitWebDriver` and `Xvfb`.
+
+## Every update
+
+1. Raise the version in the newest file in `bench/parts/` (with a patch note), `patch_server.py`, `patch_sw.py` and `patch_guides.py`, then build and test.
+2. **Update the GitHub page in the same push:** the "New in" part of the main `README.md`, and any picture in `screenshots/` that no longer looks like the app (`bench/readme_shots.js` makes the A–B ones).
