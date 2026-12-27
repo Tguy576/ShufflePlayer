@@ -9,7 +9,15 @@ A music player for your own MP3s. It runs on your PC, and your iPhone downloads 
   <img src="screenshots/lyrics.jpg" width="200" alt="Lyrics that follow the song, with the lines sung so far lit up">
 </p>
 
-## New in 1.26.1.11 BETA
+## New in 1.26.1.12 BETA
+
+- **The A–B player has its own timeline:** it starts at A (0:00) and ends at B, as if the part were a song of its own. The lock screen shows it too.
+- **The part is never saved:** it's deleted as soon as you end the session or change A or B.
+- **Fixed:** pausing right after opening the app could, rarely, send the song back to the beginning.
+- A song that doesn't open the first time is tried again before it's skipped.
+- **Fixed:** picking another song while one was still loading could start it at the wrong spot.
+
+### 1.26.1.11 BETA
 
 - **Fixed:** going from the regular to the advanced equalizer could play the song twice at the same time.
 
@@ -24,10 +32,10 @@ Everything from earlier versions is in the app under Settings → About.
 
 ## Loop part of a song
 
-Tap **A–B** next to ☆ on Now Playing, place two spots, and that part plays on its own, at any speed from 0.01x to 10x.
+Tap **A–B** next to ☆ on Now Playing, place two spots, and that part plays on its own with a timeline from A to B, at any speed from 0.01x to 10x.
 
 <p>
-  <img src="screenshots/ab-session.png" width="200" alt="A–B session: speed, Reset, Edit placement and End Session, with the part marked on the song slider">
+  <img src="screenshots/ab-session.png" width="200" alt="A–B session: speed, Reset, Edit placement and End Session, with a timeline that runs from A to B">
   <img src="screenshots/ab-editor.png" width="200" alt="A–B editor: spots A and B on the waveform, and the choice between Repeat and Stop at B">
 </p>
 

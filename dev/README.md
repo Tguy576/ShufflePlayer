@@ -16,10 +16,12 @@ dev/bench/start.sh         the original on port 8101, this version on 8102 (star
 node dev/bench/verify.js   compares both versions screen by screen
 node dev/bench/sess.js     the A–B session
 node dev/bench/reopen2.js new 8102   closing and reopening in the middle of a song
-node dev/bench/update.js   updating over an older copy
+dev/bench/update.sh         updating over the last released version
+node dev/bench/openerr.js   files that don't open the first time; picking another song meanwhile
 node dev/bench/loose.js    the ⚠️ on songs that aren't in any folder
 node dev/bench/bars.js     the played part is white on every song slider
 node dev/bench/twice.js    never two copies of the song at once when moving between the equalizers
+node dev/bench/spot.js     the position is never wrong while a song is loading
 node dev/bench/menu.js     the height of the ⋯ menu
 node dev/bench/abshots.js  pictures of the A–B session and editor on four phone sizes
 node dev/bench/eqlook.js   the numbers above the equalizer sliders, on five phone sizes

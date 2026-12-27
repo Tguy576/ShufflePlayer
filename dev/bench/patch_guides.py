@@ -3,8 +3,16 @@ def go(f, reps):
     s=open(DEV+'/base/'+f,encoding='utf-8',newline='').read(); cr='\r\n' in s; s=s.replace('\r\n','\n')
     for a,b in reps: assert s.count(a)==1,(f,s.count(a),a[:60]); s=s.replace(a,b)
     open(APP+'/'+f,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if cr else s)
-go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.11 BETA is running.')])
-go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126111">What's new in 1.26.1.11 BETA</h2>
+go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.12 BETA is running.')])
+go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126112">What's new in 1.26.1.12 BETA</h2>
+<ul>
+  <li><b>The A–B player has its own timeline:</b> it starts at A (0:00) and ends at B, as if the part were a song of its own. The lock screen shows it too.</li>
+  <li><b>Fixed:</b> pausing right after opening the app could, rarely, send the song back to the beginning.</li>
+  <li>A song that doesn't open the first time is tried again before it's skipped.</li>
+  <li><b>The part is never saved:</b> it's deleted as soon as you end the session or change A or B.</li>
+</ul>
+
+<h2 id="new126111">What's new in 1.26.1.11 BETA</h2>
 <ul>
   <li><b>Fixed:</b> going from the regular to the advanced equalizer could play the song twice at the same time.</li>
 </ul>
@@ -51,7 +59,7 @@ go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126111">What's new in
 </ul>
 
 <h2 id="new12614">'''),
- ('  <li><b>A–B loop</b>: turn on in Settings → Player. An <b>A–B</b> button appears on Now Playing. Each time you turn it on, you pick A, B, and whether to repeat or stop at B.</li>','  <li><b>A–B</b> (next to ☆ on Now Playing): loops part of a song. Slide the timeline to a spot and tap <b>Set</b>, do the same for the second spot, then tap <b>Finish</b>. Choose <b>Repeat</b> or <b>Stop at B</b> there too. The part plays in its own player, with a speed from 0.01x to 10x. <b>Reset</b> goes straight back to A. <b>Edit placement</b> goes back to the editor; <b>End Session</b> goes back to the normal player.</li>'),
+ ('  <li><b>A–B loop</b>: turn on in Settings → Player. An <b>A–B</b> button appears on Now Playing. Each time you turn it on, you pick A, B, and whether to repeat or stop at B.</li>','  <li><b>A–B</b> (next to ☆ on Now Playing): loops part of a song. Slide the timeline to a spot and tap <b>Set</b>, do the same for the second spot, then tap <b>Finish</b>. Choose <b>Repeat</b> or <b>Stop at B</b> there too. The part plays in its own player, with a timeline from A to B and a speed from 0.01x to 10x. <b>Reset</b> goes straight back to A. <b>Edit placement</b> goes back to the editor; <b>End Session</b> goes back to the normal player.</li>'),
  ("Appears when you change a library setting (loose-song folder, file types, port).","Appears when you change a library setting (file types, port)."),
  ("<tr><td><b>Folder for loose songs</b></td><td>Songs dropped straight into the <code>music</code> folder (not inside a folder) are moved into this folder.</td></tr>\n","")])
 print('guides ok')
