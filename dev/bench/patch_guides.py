@@ -3,8 +3,13 @@ def go(f, reps):
     s=open(DEV+'/base/'+f,encoding='utf-8',newline='').read(); cr='\r\n' in s; s=s.replace('\r\n','\n')
     for a,b in reps: assert s.count(a)==1,(f,s.count(a),a[:60]); s=s.replace(a,b)
     open(APP+'/'+f,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if cr else s)
-go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.10 BETA is running.')])
-go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126110">What's new in 1.26.1.10 BETA</h2>
+go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.11 BETA is running.')])
+go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126111">What's new in 1.26.1.11 BETA</h2>
+<ul>
+  <li><b>Fixed:</b> going from the regular to the advanced equalizer could play the song twice at the same time.</li>
+</ul>
+
+<h2 id="new126110">What's new in 1.26.1.10 BETA</h2>
 <ul>
   <li><b>A–B has a Reset button</b> next to the speed: it goes straight back to A.</li>
   <li><b>Repeat or Stop at B:</b> choose it in the A–B editor. With <b>Stop at B</b> the part plays once and stops; press play to hear it again from A.</li>

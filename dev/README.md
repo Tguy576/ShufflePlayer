@@ -19,6 +19,7 @@ node dev/bench/reopen2.js new 8102   closing and reopening in the middle of a so
 node dev/bench/update.js   updating over an older copy
 node dev/bench/loose.js    the ⚠️ on songs that aren't in any folder
 node dev/bench/bars.js     the played part is white on every song slider
+node dev/bench/twice.js    never two copies of the song at once when moving between the equalizers
 node dev/bench/menu.js     the height of the ⋯ menu
 node dev/bench/abshots.js  pictures of the A–B session and editor on four phone sizes
 node dev/bench/eqlook.js   the numbers above the equalizer sliders, on five phone sizes

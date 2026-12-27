@@ -9,7 +9,11 @@ A music player for your own MP3s. It runs on your PC, and your iPhone downloads 
   <img src="screenshots/lyrics.jpg" width="200" alt="Lyrics that follow the song, with the lines sung so far lit up">
 </p>
 
-## New in 1.26.1.10 BETA
+## New in 1.26.1.11 BETA
+
+- **Fixed:** going from the regular to the advanced equalizer could play the song twice at the same time.
+
+### 1.26.1.10 BETA
 
 - **A–B session:** a Reset button goes straight back to A, and the editor lets you choose Repeat or Stop at B.
 - **⋯ menu:** opens up to the middle of the screen.
