@@ -1,0 +1,27 @@
+// evenlive.js [port] [slower]: with "Even out song volumes" on, the live version (equalizer screens) against the finished song: same filters, same volume, same sound. And timings.
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),port=process.argv[2]||8102,slow=+(process.argv[3]||1);
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),c=await b.newContext({viewport:{width:402,height:874},serviceWorkers:'block'}),g=await c.newPage(),errs=[];g.on('pageerror',e=>errs.push(e.message));
+ const wav=fs.readFileSync(path.join(__dirname,'../tmp/songs/w/fishin.wav'));await g.route('**/t.wav',r=>r.fulfill({body:wav,contentType:'audio/wav'}));await g.goto(`http://localhost:${port}/`);await g.waitForFunction('typeof st!=="undefined"&&st&&!syncing&&lib.folders.length>9');
+ if(slow>1)await(await c.newCDPSession(g)).send('Emulation.setCPUThrottlingRate',{rate:slow});
+ const r=await g.evaluate(`(async()=>{const S0=ms=>new Promise(r=>setTimeout(r,ms)),o=[];let ok=true;const say=(x,...a)=>{ok=ok&&!!x;o.push((x?'ok    ':'WRONG ')+a.join(' '))},until=async f=>{for(let i=0;i<400&&!f();i++)await S0(50);return f()};
+  backup=()=>{};const blob=await(await fetch('/t.wav')).blob(),real=songBlob;songBlob=async()=>blob;const f=lib.folders.find(f=>f.name==='Real');st.active=f.id;st.folders[f.id].current=f.songs[0].id;st.settings.leveling=true;st.settings.levelTarget='normal';st.settings.adv={on:false};st.settings.eq={on:true,gains:[15,14,10,4,0,0,0,0,0,0],preset:'x'};
+  const buf=await decodeSong(blob);let t=performance.now();const spec=await evenMeasure(buf);const tm=performance.now()-t;t=performance.now();evenOut(spec,st.settings.eq.gains);const t1=performance.now()-t;t=performance.now();for(let i=0;i<50;i++)evenOut(spec,[i/5,14,10,4,0,0,0,0,0,0]);const t2=(performance.now()-t)/50;t=performance.now();const A=advS();A.on=true;A.parts.bass.db=6;for(let i=0;i<20;i++)evenOut(spec,{adv:A.parts});const t3=(performance.now()-t)/20;
+  o.push('      measuring a '+buf.duration.toFixed(0)+' s song once: '+tm.toFixed(0)+' ms; first sum '+t1.toFixed(1)+' ms; each slider step '+t2.toFixed(2)+' ms, advanced '+t3.toFixed(2)+' ms');
+  await loadCurrent(true);await until(()=>isPlaying());const sid=track.sid;
+  // what the live graph does to a sound, against what the finished song gets, over the same 6 s
+  const cut=(b,a,s)=>{const x=new AudioBuffer({length:s*b.sampleRate,numberOfChannels:2,sampleRate:b.sampleRate});for(let c=0;c<2;c++)x.copyToChannel(b.getChannelData(c).subarray(a*b.sampleRate,(a+s)*b.sampleRate),c);return x},rms=b=>{let s=0;for(let c=0;c<2;c++)for(const v of b.getChannelData(c))s+=v*v;return 10*Math.log10(s/2/b.length)};
+  const near=(x,y,e)=>x.length===y.length&&x.every((v,i)=>Math.abs(v-y[i])<=e),P=async()=>prepSong(blob,sid);
+  $('eq').classList.add('on');startPreview();await until(()=>previewSrc);await S0(200);let p=await P(),live=eqNodes.map(n=>n.gain.value),want=addUp(p.gains,p.even);
+  say(near(live,want,.01),'regular equalizer: the live filters are the finished ones',live.map(v=>v.toFixed(1)).join(' '));say(Math.abs(preamp.gain.value/(p.g*volPct()/100/volBake())-1)<.01,'the same volume',preamp.gain.value.toFixed(3),p.g.toFixed(3));
+  const g2=[4,3,0,0,0,0,0,0,5,5];st.settings.eq.gains=g2;applyGains(g2);await S0(400);p=await P();live=eqNodes.map(n=>n.gain.value);say(near(live,addUp(g2,p.even),.05)&&Math.abs(preamp.gain.value/p.g-1)<.02,'sliders moved: still the same',preamp.gain.value.toFixed(3),p.g.toFixed(3));
+  closeLive();$('eq').classList.remove('on');say(!audio.muted,'closed: the player is heard');
+  advSet(a=>{a.on=true;a.parts.bass.db=8;a.parts.vocals.db=-4});$('advEq').classList.add('on');await advLiveStart();await until(()=>advLive.src);await S0(200);p=await P();live=advLive.even.map(n=>n.gain.value);
+  say(near(live,p.even,.01)&&Math.abs(advLive.gain.gain.value/p.g-1)<.02,'advanced equalizer: the same filters and volume',advLive.gain.gain.value.toFixed(3),p.g.toFixed(3));
+  const part=cut(p.buf,30,6),fast=await renderChain(part,p.gains,p.g,p.even),nat=await renderNative(part,p.gains,p.g,p.even);let e=0,q=0;for(let c=0;c<2;c++){const x=fast.getChannelData(c),y=nat.getChannelData(c);for(let i=44100;i<x.length-4096;i++){e+=(x[i]-y[i])**2;q+=y[i]**2}}const d=10*Math.log10(q/e);say(d>50,'advanced, finished: the fast way and the browser\\'s own way agree to',d.toFixed(0),'dB below the music');
+  advLiveStop(true);$('advEq').classList.remove('on');
+  // a mono song, a silent one and a very short one
+  for(const [n,ch,len,v] of [['mono',1,44100*5,.2],['silent',2,44100*5,0],['0.1 s',2,4410,.2]]){const x=new AudioBuffer({length:len,numberOfChannels:ch,sampleRate:44100});for(let c=0;c<ch;c++){const q=x.getChannelData(c);for(let i=0;i<len;i++)q[i]=v*Math.sin(i*.03)}const E=evenOut(await evenMeasure(x),g2),y=await renderChain(x,g2,amp(E.change),E.even);say(Number.isFinite(E.change)&&E.even.every(Number.isFinite)&&y.getChannelData(0).every(z=>Number.isFinite(z)&&Math.abs(z)<4)&&(v||rms(ch>1?y:y)<-80||ch===1),n,'change',E.change.toFixed(1))}
+  // off: exactly as before
+  st.settings.adv={on:false};st.settings.leveling=false;p=await P();say(p.even===null&&Math.abs(p.g-amp(-5*.85)*volBake())<1e-6,'switched off: only the equalizer');
+  return [ok,o]})()`);
+ console.log(r[1].join('\n'));console.log('errors',errs.join(' | ')||'none');await b.close();process.exit(r[0]&&!errs.length?0:1)})().catch(e=>{console.log('FAILED',e.message.slice(0,900));process.exit(1)});

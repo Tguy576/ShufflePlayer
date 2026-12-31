@@ -22,6 +22,8 @@ node dev/bench/loose.js    the ⚠️ on songs that aren't in any folder
 node dev/bench/bars.js     the played part is white on every song slider
 node dev/bench/twice.js    never two copies of the song at once when moving between the equalizers
 node dev/bench/spot.js     the position is never wrong while a song is loading
+node dev/bench/even.js     how loud real songs come out, in total and per section, with bigger and bigger bass boosts (get the songs first: dev/bench/songs.sh)
+node dev/bench/evenlive.js what you hear in both equalizer screens is as loud as the finished song; and how long it all takes
 node dev/bench/minihit.js  the mini player's tap area stays around the mini player, keyboard or not
 node dev/bench/menu.js     the height of the ⋯ menu
 node dev/bench/abshots.js  pictures of the A–B session and editor on four phone sizes

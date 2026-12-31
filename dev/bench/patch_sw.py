@@ -3,7 +3,7 @@ src=DEV+'/base/web/sw.js'; dst=APP+'/web/sw.js'
 s=open(src,encoding='utf-8',newline='').read(); CR='\r\n' in s; s=s.replace('\r\n','\n')
 def R(a,b):
     global s; assert s.count(a)==1,(s.count(a),a[:80]); s=s.replace(a,b)
-R("shell-2026.12.24.2","shell-2026.12.31.1")
+R("shell-2026.12.24.2","shell-2026.12.31.2")
 R("self.addEventListener('fetch', event => {","""// Opening the app: the saved copy at once, and a fresh one from the PC fetched meanwhile for the next time. (Waiting for the PC
 // first meant up to 3 seconds of white screen every time it couldn't be reached.) New versions still arrive: the app itself
 // compares its version with the PC's and then updates, which throws the saved copy away and comes in through networkFirst.

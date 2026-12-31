@@ -3,8 +3,13 @@ def go(f, reps):
     s=open(DEV+'/base/'+f,encoding='utf-8',newline='').read(); cr='\r\n' in s; s=s.replace('\r\n','\n')
     for a,b in reps: assert s.count(a)==1,(f,s.count(a),a[:60]); s=s.replace(a,b)
     open(APP+'/'+f,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if cr else s)
-go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.13 BETA is running.')])
-go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126113">What's new in 1.26.1.13 BETA</h2>
+go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.14 BETA is running.')])
+go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126114">What's new in 1.26.1.14 BETA</h2>
+<ul>
+  <li><b>Even out song volumes</b> now evens out each equalizer section by itself (bass, voices, treble and the rest). Your equalizer is added on top, the same for every song.</li>
+  <li><b>Fixed:</b> with a big bass boost some songs were louder than others.</li>
+</ul>
+<h2 id="new126113">What's new in 1.26.1.13 BETA</h2>
 <ul>
   <li><b>Fixed:</b> after typing in a search box, tapping far above the mini player could open the big player.</li>
 </ul>
@@ -64,6 +69,9 @@ go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126113">What's new in
 
 <h2 id="new12614">'''),
  ('  <li><b>A–B loop</b>: turn on in Settings → Player. An <b>A–B</b> button appears on Now Playing. Each time you turn it on, you pick A, B, and whether to repeat or stop at B.</li>','  <li><b>A–B</b> (next to ☆ on Now Playing): loops part of a song. Slide the timeline to a spot and tap <b>Set</b>, do the same for the second spot, then tap <b>Finish</b>. Choose <b>Repeat</b> or <b>Stop at B</b> there too. The part plays in its own player, with a timeline from A to B and a speed from 0.01x to 10x. <b>Reset</b> goes straight back to A. <b>Edit placement</b> goes back to the editor; <b>End Session</b> goes back to the normal player.</li>'),
+ ("so every song plays at about the same loudness. The app measures each song's average loudness (ignoring silence) and turns loud songs down and quiet songs up, with a limiter so boosted songs don't crackle.","so every song plays equally loud. The app measures each song once, in the same 10 sections as the equalizer (ignoring silence), and evens out each section by itself: a song with too much bass gets less bass, not quieter voices. Your equalizer is added on top, the same for every song, with a limiter so boosted songs don't crackle."),
+ ("  <li>A song is never raised by more than 12 dB or lowered by more than 15 dB, so extremely quiet recordings stay a little quieter, without distortion.</li>","  <li>A section is raised by 9 dB at most, so a song with hardly any bass keeps its light bass instead of getting rumble.</li>"),
+ ("<td><b>Even out song volumes</b></td><td>Plays every song at about the same loudness. Off by default.</td>","<td><b>Even out song volumes</b></td><td>Plays every song equally loud, with each equalizer section evened out by itself. Off by default.</td>"),
  ("Appears when you change a library setting (loose-song folder, file types, port).","Appears when you change a library setting (file types, port)."),
  ("<tr><td><b>Folder for loose songs</b></td><td>Songs dropped straight into the <code>music</code> folder (not inside a folder) are moved into this folder.</td></tr>\n","")])
 print('guides ok')

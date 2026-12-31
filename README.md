@@ -9,7 +9,12 @@ A music player for your own MP3s. It runs on your PC, and your iPhone downloads 
   <img src="screenshots/lyrics.jpg" width="200" alt="Lyrics that follow the song, with the lines sung so far lit up">
 </p>
 
-## New in 1.26.1.13 BETA
+## New in 1.26.1.14 BETA
+
+- **Even out song volumes** now evens out each equalizer section by itself: bass, voices, treble and the rest. Your equalizer is added on top, the same for every song.
+- **Fixed:** with a big bass boost some songs were louder than others.
+
+### 1.26.1.13 BETA
 
 - **Fixed:** after typing in a search box, tapping far above the mini-player could open the big player.
 

@@ -214,10 +214,10 @@
 </ul>
 
 <h3 id="level">Even out song volumes</h3>
-<p>Turn on ⚙ → <b>Sound</b> → <b>Even out song volumes</b> so every song plays at about the same loudness. The app measures each song's average loudness (ignoring silence) and turns loud songs down and quiet songs up, with a limiter so boosted songs don't crackle. Now Playing shows the change for each song, e.g. "Volume leveling: −4.5 dB".</p>
+<p>Turn on ⚙ → <b>Sound</b> → <b>Even out song volumes</b> so every song plays equally loud. The app measures each song once, in the same 10 sections as the equalizer (ignoring silence), and evens out each section by itself: a song with too much bass gets less bass, not quieter voices. Your equalizer is added on top, the same for every song, with a limiter so boosted songs don't crackle. Now Playing shows the change for each song, e.g. "Volume leveling: −4.5 dB".</p>
 <ul>
   <li><b>Leveled loudness</b> (Quiet / Normal / Loud) sets the level everything is brought to. Most songs end up a bit quieter than before, so turn your phone volume up a notch.</li>
-  <li>A song is never raised by more than 12 dB or lowered by more than 15 dB, so extremely quiet recordings stay a little quieter, without distortion.</li>
+  <li>A section is raised by 9 dB at most, so a song with hardly any bass keeps its light bass instead of getting rumble.</li>
   <li>It works on its own or together with the equalizer, and also with the screen locked.</li>
 </ul>
 
@@ -316,6 +316,11 @@
 <div class="note"><b>Deleting the Shuffle icon from your home screen deletes its downloaded songs</b> (your PC copies and the odds backup are safe). Re-adding it downloads everything again.</div>
 
 
+<h2 id="new126114">What's new in 1.26.1.14 BETA</h2>
+<ul>
+  <li><b>Even out song volumes</b> now evens out each equalizer section by itself (bass, voices, treble and the rest). Your equalizer is added on top, the same for every song.</li>
+  <li><b>Fixed:</b> with a big bass boost some songs were louder than others.</li>
+</ul>
 <h2 id="new126113">What's new in 1.26.1.13 BETA</h2>
 <ul>
   <li><b>Fixed:</b> after typing in a search box, tapping far above the mini player could open the big player.</li>
@@ -700,7 +705,7 @@
 <h3>Sound</h3>
 <table>
 <tr><th>Setting</th><th>What it does</th></tr>
-<tr><td><b>Even out song volumes</b></td><td>Plays every song at about the same loudness. Off by default.</td></tr>
+<tr><td><b>Even out song volumes</b></td><td>Plays every song equally loud, with each equalizer section evened out by itself. Off by default.</td></tr>
 <tr><td><b>Leveled loudness</b></td><td>Quiet, Normal or Loud: the level all songs are brought to.</td></tr>
 <tr><td><b>Equalizer</b> (switch)</td><td>Turns the EQ on or off. Off by default.</td></tr>
 <tr><td><b>Open the equalizer</b></td><td>Opens the sliders (also <b>EQ</b> on Now Playing).</td></tr>

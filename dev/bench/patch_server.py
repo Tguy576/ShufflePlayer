@@ -631,6 +631,6 @@ rep('''    songs = sorted(allf["songs"], key=lambda s: s["bytes"])
             b = songs[j]
 ''')
 rep('''/api/library", timeout=3) as r:''','''/api/version", timeout=3) as r:''')
-rep('APP_VERSION = "2026.12.24.2"','APP_VERSION = "2026.12.31.1"')
-rep('APP_NAME = "1.26.1.4 BETA"','APP_NAME = "1.26.1.13 BETA"')
+rep('APP_VERSION = "2026.12.24.2"','APP_VERSION = "2026.12.31.2"')
+rep('APP_NAME = "1.26.1.4 BETA"','APP_NAME = "1.26.1.14 BETA"')
 open(p,'w',encoding='utf-8').write(s)
