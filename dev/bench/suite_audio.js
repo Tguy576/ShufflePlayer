@@ -32,7 +32,7 @@ const url = URL.createObjectURL(wav); if (NEW) { wavData.set(url, wav); }
 await A('Check the finished file\'s length (cut songs)', async () => { out.cutOk = await cutCheck2(url, buf.length, buf.sampleRate); }, 2);
 const fu = await A('Fade-in when you press Play again', () => fadeInCopy(url, 100, 0.4), 4); out.fade = await sha(await (await fetch(fu)).blob());
 await A('Decode the MP3 (the browser does this)', () => decodeSong(blob), 2);
-await A('Measure loudness (leveling)', () => loudnessDb(buf), 2);
+await A('Measure loudness (leveling)', () => typeof evenMeasure === 'function' ? evenMeasure(buf) : loudnessDb(buf), 2);
 for (const [nm, g, eq] of [['normal', .5, [6, 4, 2, 0, -2, 0, 2, 4, 5, 6]], ['very loud', 3, [12, 8, 5, 3, 0, 2, 4, 6, 10, 12]]]) {
   const r = await A('Normal EQ + volume + limiter, ' + nm, () => renderChain(buf, eq, g), 2), x = r.getChannelData(0), o = []; for (let i = 777; i < x.length; i += 5003) o.push(Math.round(x[i] * 32767)); out['chain ' + nm] = o;
   if (NEW) { const q = await renderNative(buf, eq, g); let e = 0, p = 0, m = 0; for (let c = 0; c < 2; c++) { const a = q.getChannelData(c), b = r.getChannelData(c); for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; e += d * d; p += a[i] * a[i]; if (Math.abs(d) > m) m = Math.abs(d); } } ms['(new) ' + nm + ': dB below the music'] = 10 * Math.log10(p / e); ms['(new) ' + nm + ': biggest difference, 16-bit steps'] = m * 32767; }

@@ -28,6 +28,17 @@ node dev/bench/minihit.js  the mini player's tap area stays around the mini play
 node dev/bench/menu.js     the height of the ⋯ menu
 node dev/bench/abshots.js  pictures of the A–B session and editor on four phone sizes
 node dev/bench/eqlook.js   the numbers above the equalizer sliders, on five phone sizes
+node dev/bench/cutplay.js  the ✂ editor's Play: skips every cut, follows edits, stops at the end
+```
+
+Speed tests:
+
+```
+dev/bench/prev.sh          the last released version on port 8103 (prev.sh stop)
+dev/bench/speedcmp.sh 1 session   before and now, side by side. 1 = full speed, 4 = processor slowed 4x; parts: lists, editor, session, even (suite_new.js)
+node dev/bench/open.js 4   opening the app, before and now
+node dev/bench/cutgap.js 8102   what you hear where a part is cut out: the editor and the player, recorded
+node dev/bench/kernels.js  the C code against the JavaScript it replaces: speed and result
 ```
 
 These need Node with Playwright, `ffmpeg` and `curl`. The Safari-like tests (`wk.js`, `loop.sh`) also need `WebKitWebDriver` and `Xvfb`.
@@ -35,4 +46,5 @@ These need Node with Playwright, `ffmpeg` and `curl`. The Safari-like tests (`wk
 ## Every update
 
 1. Raise the version in the newest file in `bench/parts/` (with a patch note), `patch_server.py`, `patch_sw.py` and `patch_guides.py`, then build and test.
-2. **Update the GitHub page in the same push:** the "New in" part of the main `README.md`, and any picture in `screenshots/` that no longer looks like the app (`bench/readme_shots.js` makes the A–B ones).
+2. **Add a speed test for everything new that can be timed** (a line in `bench/suite_new.js`, or its own script), run `speedcmp.sh` at full speed and slowed 4x, and speed up whatever is slow or got slower before releasing.
+3. **Update the GitHub page in the same push:** the "New in" part of the main `README.md`, and any picture in `screenshots/` that no longer looks like the app (`bench/readme_shots.js` makes the A–B ones).

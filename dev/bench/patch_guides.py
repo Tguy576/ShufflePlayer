@@ -3,8 +3,16 @@ def go(f, reps):
     s=open(DEV+'/base/'+f,encoding='utf-8',newline='').read(); cr='\r\n' in s; s=s.replace('\r\n','\n')
     for a,b in reps: assert s.count(a)==1,(f,s.count(a),a[:60]); s=s.replace(a,b)
     open(APP+'/'+f,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if cr else s)
-go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.14 BETA is running.')])
-go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126114">What's new in 1.26.1.14 BETA</h2>
+go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.15 BETA is running.')])
+go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126115">What's new in 1.26.1.15 BETA</h2>
+<ul>
+  <li><b>A–B:</b> a new speed is heard about 10 times sooner, and a repeating part is ready sooner.</li>
+  <li><b>A–B and ✂ editor:</b> open much sooner for the song that's playing when the equalizer or even volumes are on, and for a song you just edited.</li>
+  <li><b>✂ editor:</b> Play sounds exactly like the finished song. You used to hear about 0.1 seconds of each part you cut.</li>
+  <li><b>Even out song volumes:</b> measuring a new song no longer holds up the screen.</li>
+  <li><b>Equalizer:</b> going from the regular to the advanced one is quicker.</li>
+</ul>
+<h2 id="new126114">What's new in 1.26.1.14 BETA</h2>
 <ul>
   <li><b>Even out song volumes</b> now evens out each equalizer section by itself (bass, voices, treble and the rest). Your equalizer is added on top, the same for every song.</li>
   <li><b>Fixed:</b> with a big bass boost some songs were louder than others.</li>

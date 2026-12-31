@@ -9,7 +9,15 @@ A music player for your own MP3s. It runs on your PC, and your iPhone downloads 
   <img src="screenshots/lyrics.jpg" width="200" alt="Lyrics that follow the song, with the lines sung so far lit up">
 </p>
 
-## New in 1.26.1.14 BETA
+## New in 1.26.1.15 BETA
+
+- **A–B session:** a new speed is heard about 10 times sooner, and a repeating part is ready sooner.
+- **A–B and ✂ editor:** open much sooner for the song that's playing when the equalizer or even volumes are on, and for a song you just edited.
+- **✂ editor:** Play sounds exactly like the finished song. You used to hear about 0.1 seconds of each part you cut.
+- **Even out song volumes:** measuring a new song no longer holds up the screen.
+- **Equalizer:** going from the regular to the advanced one is quicker.
+
+### 1.26.1.14 BETA
 
 - **Even out song volumes** now evens out each equalizer section by itself: bass, voices, treble and the rest. Your equalizer is added on top, the same for every song.
 - **Fixed:** with a big bass boost some songs were louder than others.

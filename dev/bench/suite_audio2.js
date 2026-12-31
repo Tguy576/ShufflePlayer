@@ -27,10 +27,10 @@ const setEq = m => { st.settings.eq = {on: m === 'eq', gains: m === 'eq' ? [6, 4
 if (NEW && !await chainOk()) throw new Error('kernel check failed');
 for (const [m, label] of [['eq', 'normal EQ'], ['adv', 'advanced EQ'], ['level', 'volume leveling']]) {
   setEq(m); out['needs ' + m] = needsProcessing(s1.id);
-  const u = await A(`Make a whole song ready, ${label}`, () => processSong(blob, s1.id, true), 2, () => { wipe(); for (const k in levelCache) delete levelCache[k]; }); out['song ' + m] = await pick(u);
+  const u = await A(`Make a whole song ready, ${label}`, () => processSong(blob, s1.id, true), 2, () => { wipe(); { const c = typeof evenCache !== 'undefined' ? evenCache : levelCache; for (const k in c) delete c[k]; } }); out['song ' + m] = await pick(u);
   await A(`The same song again (⏮, Repeat song), ${label}`, () => processSong(blob, s1.id, true), 2);
 }
-setEq('adv'); wipe(); for (const k in levelCache) delete levelCache[k];
+setEq('adv'); wipe(); { const c = typeof evenCache !== 'undefined' ? evenCache : levelCache; for (const k in c) delete c[k]; }
 const real = lib.folders.find(f => f.name === 'Real'); let q0 = null;
 await A('Tap a song with advanced EQ: ready to sound', async () => { const u = await quickStartUrl(real, s2, 0); q0 = u; return u; }, 1, async () => {});
 await new Promise(r => { const t = Date.now(), f = () => (!jobRunning || Date.now() - t > 40000) ? r() : setTimeout(f, 100); f(); });

@@ -197,3 +197,143 @@ __attribute__((export_name("chain"))) void chain(F *l, F *r, int n, F g, int ban
     for (int i = 0; i < 32; i++) { dl[wr] = pl[i]; dr[wr] = pr[i]; pl[i] = dl[rd] * gs[i]; pr[i] = dr[rd] * gs[i]; wr = (wr + 1) & 1023; rd = (rd + 1) & 1023; }
   }
 }
+
+// ---------- added in 1.26.1.15: measuring a song, waveforms, changing the speed ----------
+#define BIG 8192
+#define A16 __attribute__((aligned(16)))
+static F tw_r[3 * BIG / 2] A16, tw_i[3 * BIG / 2] A16;   // twiddles for every size n (a power of 2): 3 lists of n/4 from 3n/4 on
+static F xr[BIG] A16, xi[BIG] A16, yr_[BIG] A16, yi_[BIG] A16, wbig[BIG] A16;
+__attribute__((export_name("big"))) F *big(int which) { switch (which) { case 0: return tw_r; case 1: return tw_i; default: return wbig; } }
+// Forward transform of n points (2,048 to 8,192). Returns 1 when the result is in y instead of x.
+static int fftn(F *ar_, F *ai0, F *br_, F *bi0, int size) {
+  F *ir = ar_, *ii = ai0, *or_ = br_, *oi = bi0; int n = size, s = 1, side = 0;
+  for (; n >= 4; n >>= 2, s <<= 2, side ^= 1) {
+    const int n1 = n >> 2; const F *wr = tw_r + 3 * n1, *wi = tw_i + 3 * n1;
+    if (s == 1) for (int p = 0; p < n1; p += 4) {
+      V a = L(ir + p), b = L(ir + p + n1), c = L(ir + p + 2 * n1), d = L(ir + p + 3 * n1), e = L(ii + p), f = L(ii + p + n1), g = L(ii + p + 2 * n1), h = L(ii + p + 3 * n1);
+      V t0r = ADD(a, c), t0i = ADD(e, g), t1r = SUB(a, c), t1i = SUB(e, g), t2r = ADD(b, d), t2i = ADD(f, h), t3r = SUB(b, d), t3i = SUB(f, h);
+      V u2r = SUB(t0r, t2r), u2i = SUB(t0i, t2i), u1r = ADD(t1r, t3i), u1i = SUB(t1i, t3r), u3r = SUB(t1r, t3i), u3i = ADD(t1i, t3r);
+      V y0r = ADD(t0r, t2r), y0i = ADD(t0i, t2i), r = L(wr + p), i = L(wi + p), y1r = SUB(MUL(u1r, r), MUL(u1i, i)), y1i = ADD(MUL(u1r, i), MUL(u1i, r));
+      r = L(wr + n1 + p); i = L(wi + n1 + p); V y2r = SUB(MUL(u2r, r), MUL(u2i, i)), y2i = ADD(MUL(u2r, i), MUL(u2i, r));
+      r = L(wr + 2 * n1 + p); i = L(wi + 2 * n1 + p); V y3r = SUB(MUL(u3r, r), MUL(u3i, i)), y3i = ADD(MUL(u3r, i), MUL(u3i, r));
+      TR(y0r, y1r, y2r, y3r, or_ + 4 * p) TR(y0i, y1i, y2i, y3i, oi + 4 * p)
+    } else for (int p = 0; p < n1; p++) {
+      V W1r = wasm_f32x4_splat(wr[p]), W1i = wasm_f32x4_splat(wi[p]), W2r = wasm_f32x4_splat(wr[n1 + p]), W2i = wasm_f32x4_splat(wi[n1 + p]), W3r = wasm_f32x4_splat(wr[2 * n1 + p]), W3i = wasm_f32x4_splat(wi[2 * n1 + p]);
+      const F *Ar = ir + s * p, *Ai = ii + s * p; const int q1 = s * n1; F *Or = or_ + s * 4 * p, *Oi = oi + s * 4 * p;
+      for (int q = 0; q < s; q += 4) {
+        V a = L(Ar + q), b = L(Ar + q1 + q), c = L(Ar + 2 * q1 + q), d = L(Ar + 3 * q1 + q), e = L(Ai + q), f = L(Ai + q1 + q), g = L(Ai + 2 * q1 + q), h = L(Ai + 3 * q1 + q);
+        V t0r = ADD(a, c), t0i = ADD(e, g), t1r = SUB(a, c), t1i = SUB(e, g), t2r = ADD(b, d), t2i = ADD(f, h), t3r = SUB(b, d), t3i = SUB(f, h);
+        V u2r = SUB(t0r, t2r), u2i = SUB(t0i, t2i), u1r = ADD(t1r, t3i), u1i = SUB(t1i, t3r), u3r = SUB(t1r, t3i), u3i = ADD(t1i, t3r);
+        ST(Or + q, ADD(t0r, t2r)); ST(Oi + q, ADD(t0i, t2i));
+        ST(Or + s + q, SUB(MUL(u1r, W1r), MUL(u1i, W1i))); ST(Oi + s + q, ADD(MUL(u1r, W1i), MUL(u1i, W1r)));
+        ST(Or + 2 * s + q, SUB(MUL(u2r, W2r), MUL(u2i, W2i))); ST(Oi + 2 * s + q, ADD(MUL(u2r, W2i), MUL(u2i, W2r)));
+        ST(Or + 3 * s + q, SUB(MUL(u3r, W3r), MUL(u3i, W3i))); ST(Oi + 3 * s + q, ADD(MUL(u3r, W3i), MUL(u3i, W3r)));
+      }
+    }
+    F *t = ir; ir = or_; or_ = t; t = ii; ii = oi; oi = t;
+  }
+  if (n == 2) {
+    const int h = size >> 1; side ^= 1;
+    for (int q = 0; q < h; q += 4) { V a = L(ir + q), b = L(ir + h + q), c = L(ii + q), d = L(ii + h + q); ST(or_ + q, ADD(a, b)); ST(or_ + h + q, SUB(a, b)); ST(oi + q, ADD(c, d)); ST(oi + h + q, SUB(c, d)); }
+  }
+  return side;
+}
+static inline F sum4(V v) { return wasm_f32x4_extract_lane(v, 0) + wasm_f32x4_extract_lane(v, 1) + wasm_f32x4_extract_lane(v, 2) + wasm_f32x4_extract_lane(v, 3); }
+// One moment of 8,192 samples (the window is in big(2)): the power of the centre (out 0-29) and the sides (30-59) in 30 bands; band t = transform bins edge[t] to edge[t + 1] - 1.
+__attribute__((export_name("even"))) void even(const F *l, const F *r, const int *edge, double *out) {
+  const V half = wasm_f32x4_splat(.5f);
+  for (int i = 0; i < BIG; i += 4) { V a = L(l + i), b = L(r + i), w = MUL(L(wbig + i), half); ST(xr + i, MUL(ADD(a, b), w)); ST(xi + i, MUL(SUB(a, b), w)); }
+  const int side = fftn(xr, xi, yr_, yi_, BIG); const F *zr = side ? yr_ : xr, *zi = side ? yi_ : xi;
+  for (int t = 0; t < 30; t++) {
+    int k = edge[t], e = edge[t + 1]; V m = wasm_f32x4_splat(0), s = m; F ms = 0, ss = 0;
+    for (; k + 4 <= e; k += 4) { V a = L(zr + k), b = L(zi + k), c = REV(L(zr + BIG - k - 3)), d = REV(L(zi + BIG - k - 3)), p = ADD(a, c), q = SUB(b, d), u = ADD(b, d), v = SUB(a, c);
+      m = ADD(m, ADD(MUL(p, p), MUL(q, q))); s = ADD(s, ADD(MUL(u, u), MUL(v, v))); }
+    for (; k < e; k++) { F a = zr[k], b = zi[k], c = zr[BIG - k], d = zi[BIG - k]; ms += (a + c) * (a + c) + (b - d) * (b - d); ss += (b + d) * (b + d) + (a - c) * (a - c); }
+    out[t] = (double)sum4(m) + ms; out[30 + t] = (double)sum4(s) + ss;
+  }
+}
+// Waveforms: the loudest of every second sample in bars i0 to i1 - 1 (per = samples per bar; the samples given start at number from). r = 0: mono.
+__attribute__((export_name("peaks"))) void peaks(const F *l, const F *r, int from, int len, double per, int i0, int i1, F *out) {
+  for (int i = i0; i < i1; i++) {
+    int a = (int)(i * per), b = (int)((i + 1) * per); if (b > len) b = len; F top = 0;
+    for (int c = 0; c < (r ? 2 : 1); c++) { const F *p = (c ? r : l) - from; int j = a; V m = wasm_f32x4_splat(0);
+      for (; j + 8 <= b; j += 8) m = wasm_f32x4_max(m, wasm_f32x4_abs(wasm_i32x4_shuffle(L(p + j), L(p + j + 4), 0, 2, 4, 6)));
+      F x[4] A16; ST(x, m); for (int k = 0; k < 4; k++) if (x[k] > top) top = x[k];
+      for (; j < b; j += 2) { F v = p[j] < 0 ? -p[j] : p[j]; if (v > top) top = v; } }
+    out[i - i0] = top;
+  }
+}
+// The same from 16-bit samples (nc channels, one after the other): every sample
+__attribute__((export_name("peaks16"))) void peaks16(const short *s, int nc, int from, int len, double per, int i0, int i1, F *out) {
+  for (int i = i0; i < i1; i++) {
+    int a = (int)(i * per), b = (int)((i + 1) * per); if (b > len) b = len; int j = (a - from) * nc, e = (b - from) * nc, top = 0; V m = wasm_i16x8_splat(0);
+    for (; j + 8 <= e; j += 8) m = wasm_u16x8_max(m, wasm_i16x8_abs(L(s + j)));
+    unsigned short x[8] A16; ST(x, m); for (int k = 0; k < 8; k++) if (x[k] > top) top = x[k];
+    for (; j < e; j++) { int v = s[j] < 0 ? -s[j] : s[j]; if (v > top) top = v; }
+    out[i - i0] = top / 32768.f;
+  }
+}
+// ---- another speed, same pitch: the phase vocoder of stretchWorker (see there), four notes at a time ----
+#define VH 2052
+static F vl1[VH] A16, vl2[VH] A16, vr1[VH] A16, vr2[VH] A16, vzr[VH + 8] A16, vzi[VH + 8] A16, oaL[4096] A16, oaR[4096] A16, A_r[4096] A16, A_i[4096] A16;
+static inline double rnd(double x) { return __builtin_floor(x + .5); }
+static void take(const short *pcm, int nc, int total, double pos, int n, F *re, F *im) {
+  const int p = (int)rnd(pos); const F sc = 1.f / 32768;
+  for (int i = 0; i < n; i++) { const int k = p + i; if (k < 0 || k >= total) { re[i] = im[i] = 0; continue; } const F w = wbig[i] * sc; re[i] = pcm[k * nc] * w; im[i] = nc > 1 ? pcm[k * nc + 1] * w : 0; }
+}
+static inline short s16(F v) { v = __builtin_floorf(v + .5f); return v > 32767 ? 32767 : v < -32768 ? -32768 : (short)v; }
+__attribute__((export_name("vocoder"))) void vocoder(const short *pcm, int nc, int total, int at, double f, short *res, int out, int n) {   // n: 2,048 or 4,096; its window is in big(2)
+  const int hop = n / 4, h = n / 2; int first = 1; const F k32 = 32768.f / n / 1.5f; const V half = wasm_f32x4_splat(.5f), one = wasm_f32x4_splat(1), tiny = wasm_f32x4_splat(1e-14f);
+  for (int i = 0; i < 4096; i++) oaL[i] = oaR[i] = 0;
+  for (int o = -h; o < out; o += hop) {
+    const double pos = at + (double)(o + h) * f - h; take(pcm, nc, total, pos, n, A_r, A_i); int sd = fftn(A_r, A_i, yr_, yi_, n);
+    if (sd) for (int i = 0; i < n; i += 4) { ST(A_r + i, L(yr_ + i)); ST(A_i + i, L(yi_ + i)); }
+    if (!first) {
+      take(pcm, nc, total, pos - hop, n, xr, xi); sd = fftn(xr, xi, yr_, yi_, n); const F *br = sd ? yr_ : xr, *bi_ = sd ? yi_ : xi; F *zr = vzr + 1, *zi = vzi + 1;
+#define ZED(k) { const int m = (n - (k)) & (n - 1); const F lr = (br[k] + br[m]) * .5f, li = (bi_[k] - bi_[m]) * .5f, rr = (bi_[k] + bi_[m]) * .5f, ri = (br[m] - br[k]) * .5f; \
+        zr[k] = vl1[k] * lr + vl2[k] * li + vr1[k] * rr + vr2[k] * ri; zi[k] = vl2[k] * lr - vl1[k] * li + vr2[k] * rr - vr1[k] * ri; }
+      ZED(0) int k = 1;
+      for (; k + 4 <= h; k += 4) { const V a = L(br + k), b = L(bi_ + k), c = REV(L(br + n - k - 3)), d = REV(L(bi_ + n - k - 3)), lr = MUL(ADD(a, c), half), li = MUL(SUB(b, d), half), rr = MUL(ADD(b, d), half), ri = MUL(SUB(c, a), half);
+        const V p1 = L(vl1 + k), p2 = L(vl2 + k), q1 = L(vr1 + k), q2 = L(vr2 + k);
+        ST(zr + k, ADD(ADD(MUL(p1, lr), MUL(p2, li)), ADD(MUL(q1, rr), MUL(q2, ri)))); ST(zi + k, ADD(SUB(MUL(p2, lr), MUL(p1, li)), SUB(MUL(q2, rr), MUL(q1, ri)))); }
+      for (; k <= h; k++) ZED(k)
+      vzr[0] = vzi[0] = 0; zr[h + 1] = zi[h + 1] = 0;   // (nothing beyond the lowest and the highest note)
+    }
+    { const F *zr = vzr + 1, *zi = vzi + 1;
+#define ONEK(k) { const int m = (n - (k)) & (n - 1); F ur = 1, ui = 0; if (!first) { ur = zr[k] + zr[(k) - 1] + zr[(k) + 1]; ui = zi[k] + zi[(k) - 1] + zi[(k) + 1]; F g = __builtin_sqrtf(ur * ur + ui * ui); if (g > 1e-14f) { ur /= g; ui /= g; } else { ur = 1; ui = 0; } } \
+        const F lr = (A_r[k] + A_r[m]) * .5f, li = (A_i[k] - A_i[m]) * .5f, rr = (A_i[k] + A_i[m]) * .5f, ri = (A_r[m] - A_r[k]) * .5f, l1 = lr * ur - li * ui, l2 = lr * ui + li * ur, r1 = rr * ur - ri * ui, r2 = rr * ui + ri * ur; \
+        vl1[k] = l1; vl2[k] = l2; vr1[k] = r1; vr2[k] = r2; A_r[k] = l1 - r2; A_i[k] = l2 + r1; if (m != (k)) { A_r[m] = l1 + r2; A_i[m] = r1 - l2; } }
+      ONEK(0) int k = 1;
+      for (; k + 4 <= h; k += 4) {
+        V ur = one, ui = wasm_f32x4_splat(0);
+        if (!first) { ur = ADD(L(zr + k), ADD(L(zr + k - 1), L(zr + k + 1))); ui = ADD(L(zi + k), ADD(L(zi + k - 1), L(zi + k + 1))); const V g = wasm_f32x4_sqrt(ADD(MUL(ur, ur), MUL(ui, ui))), ok = wasm_f32x4_gt(g, tiny), iv = wasm_f32x4_div(one, g);
+          ur = wasm_v128_bitselect(MUL(ur, iv), one, ok); ui = wasm_v128_and(MUL(ui, iv), ok); }
+        F *pr = A_r + n - k - 3, *pi = A_i + n - k - 3; const V a = L(A_r + k), b = L(A_i + k), c = REV(L(pr)), d = REV(L(pi)), lr = MUL(ADD(a, c), half), li = MUL(SUB(b, d), half), rr = MUL(ADD(b, d), half), ri = MUL(SUB(c, a), half);
+        const V l1 = SUB(MUL(lr, ur), MUL(li, ui)), l2 = ADD(MUL(lr, ui), MUL(li, ur)), r1 = SUB(MUL(rr, ur), MUL(ri, ui)), r2 = ADD(MUL(rr, ui), MUL(ri, ur));
+        ST(vl1 + k, l1); ST(vl2 + k, l2); ST(vr1 + k, r1); ST(vr2 + k, r2); ST(A_r + k, SUB(l1, r2)); ST(A_i + k, ADD(l2, r1)); const V e = ADD(l1, r2), g = SUB(r1, l2); ST(pr, REV(e)); ST(pi, REV(g));
+      }
+      for (; k <= h; k++) ONEK(k)
+    }
+    first = 0; sd = fftn(A_i, A_r, yi_, yr_, n); const F *zr = sd ? yr_ : A_r, *zi = sd ? yi_ : A_i;   // swapped = the inverse
+    const V sc = wasm_f32x4_splat(k32);
+    for (int i = 0; i < n; i += 4) { const V w = MUL(L(wbig + i), sc); ST(oaL + i, ADD(L(oaL + i), MUL(L(zr + i), w))); ST(oaR + i, ADD(L(oaR + i), MUL(L(zi + i), w))); }
+    for (int i = 0; i < hop; i++) { const int k = o + i; if (k < 0 || k >= out) continue; res[k * nc] = s16(oaL[i]); if (nc > 1) res[k * nc + 1] = s16(oaR[i]); }   // nothing is added to these any more
+    for (int i = 0; i < n - hop; i += 4) { ST(oaL + i, L(oaL + i + hop)); ST(oaR + i, L(oaR + i + hop)); }
+    for (int i = n - hop; i < n; i += 4) { ST(oaL + i, wasm_f32x4_splat(0)); ST(oaR + i, wasm_f32x4_splat(0)); }
+  }
+}
+// ---- another speed, the pitch follows it: resampling. tab: steps lists of taps weights (taps a multiple of 8), one per position between two samples ----
+__attribute__((export_name("resample"))) void resample(const short *pcm, int nc, int total, int at, double f, short *res, int out, const F *tab, int taps, int steps) {
+  const int half = taps / 2;
+  for (int i = 0; i < out; i++) {
+    const double x = at + i * f; int ip = (int)__builtin_floor(x), ph = (int)rnd((x - ip) * steps); if (ph == steps) { ph = 0; ip++; }
+    const F *w = tab + ph * taps; const int k0 = ip - half + 1;
+    if (k0 >= 0 && k0 + taps <= total) {
+      V a = wasm_f32x4_splat(0), b = a, g = a; const short *s = pcm + k0 * nc;
+      if (nc == 2) for (int k = 0; k < taps; k += 4) { const V v = L(s + k * 2), q = L(w + k); a = ADD(a, MUL(wasm_f32x4_convert_i32x4(wasm_i32x4_shr(wasm_i32x4_shl(v, 16), 16)), q)); b = ADD(b, MUL(wasm_f32x4_convert_i32x4(wasm_i32x4_shr(v, 16)), q)); g = ADD(g, q); }
+      else for (int k = 0; k < taps; k += 4) { const V v = wasm_i32x4_load16x4(s + k), q = L(w + k); a = ADD(a, MUL(wasm_f32x4_convert_i32x4(v), q)); g = ADD(g, q); }
+      const F y = 1 / sum4(g); res[i * nc] = s16(sum4(a) * y); if (nc == 2) res[i * nc + 1] = s16(sum4(b) * y);
+    } else { F a = 0, b = 0, g = 0; for (int k = 0; k < taps; k++) { const int j = k0 + k; if (j < 0 || j >= total) continue; a += pcm[j * nc] * w[k]; if (nc == 2) b += pcm[j * nc + 1] * w[k]; g += w[k]; }
+      if (g == 0) g = 1; res[i * nc] = s16(a / g); if (nc == 2) res[i * nc + 1] = s16(b / g); }
+  }
+}
