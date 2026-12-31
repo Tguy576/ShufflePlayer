@@ -9,7 +9,11 @@ A music player for your own MP3s. It runs on your PC, and your iPhone downloads 
   <img src="screenshots/lyrics.jpg" width="200" alt="Lyrics that follow the song, with the lines sung so far lit up">
 </p>
 
-## New in 1.26.1.12 BETA
+## New in 1.26.1.13 BETA
+
+- **Fixed:** after typing in a search box, tapping far above the mini-player could open the big player.
+
+### 1.26.1.12 BETA
 
 - **The A–B player has its own timeline:** it starts at A (0:00) and ends at B, as if the part were a song of its own. The lock screen shows it too.
 - **The part is never saved:** it's deleted as soon as you end the session or change A or B.

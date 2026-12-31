@@ -3,8 +3,12 @@ def go(f, reps):
     s=open(DEV+'/base/'+f,encoding='utf-8',newline='').read(); cr='\r\n' in s; s=s.replace('\r\n','\n')
     for a,b in reps: assert s.count(a)==1,(f,s.count(a),a[:60]); s=s.replace(a,b)
     open(APP+'/'+f,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if cr else s)
-go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.12 BETA is running.')])
-go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126112">What's new in 1.26.1.12 BETA</h2>
+go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.13 BETA is running.')])
+go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126113">What's new in 1.26.1.13 BETA</h2>
+<ul>
+  <li><b>Fixed:</b> after typing in a search box, tapping far above the mini player could open the big player.</li>
+</ul>
+<h2 id="new126112">What's new in 1.26.1.12 BETA</h2>
 <ul>
   <li><b>The A–B player has its own timeline:</b> it starts at A (0:00) and ends at B, as if the part were a song of its own. The lock screen shows it too.</li>
   <li><b>Fixed:</b> pausing right after opening the app could, rarely, send the song back to the beginning.</li>
