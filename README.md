@@ -9,7 +9,15 @@ A music player for your own MP3s. It runs on your PC, and your iPhone downloads 
   <img src="screenshots/lyrics.jpg" width="200" alt="Lyrics that follow the song, with the lines sung so far lit up">
 </p>
 
-## New in 1.26.1.15 BETA
+## New in 1.26.1.16 BETA
+
+- **Buttons are easier to hit:** the area you can tap is bigger around small buttons. The buttons themselves look the same, and no button takes its neighbour's taps.
+- **Song slider and volume:** you can grab them from around the knob.
+- **Fixed:** on many iPhones the song slider was squashed to a few pixels high, because Now Playing didn't quite fit. Now the picture gets a little smaller instead.
+- **Mini player:** a tap just above or below its buttons no longer opens the big player.
+- **Song lists and colours:** the rows are slightly taller, and the colours are a little further apart.
+
+### 1.26.1.15 BETA
 
 - **A–B session:** a new speed is heard about 10 times sooner, and a repeating part is ready sooner.
 - **A–B and ✂ editor:** open much sooner for the song that's playing when the equalizer or even volumes are on, and for a song you just edited.

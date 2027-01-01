@@ -3,8 +3,16 @@ def go(f, reps):
     s=open(DEV+'/base/'+f,encoding='utf-8',newline='').read(); cr='\r\n' in s; s=s.replace('\r\n','\n')
     for a,b in reps: assert s.count(a)==1,(f,s.count(a),a[:60]); s=s.replace(a,b)
     open(APP+'/'+f,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if cr else s)
-go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.15 BETA is running.')])
-go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126115">What's new in 1.26.1.15 BETA</h2>
+go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.16 BETA is running.')])
+go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126116">What's new in 1.26.1.16 BETA</h2>
+<ul>
+  <li><b>Buttons are easier to hit:</b> the area you can tap is bigger around small buttons. The buttons themselves look the same, and no button takes its neighbour's taps.</li>
+  <li><b>Song slider and volume:</b> you can grab them from around the knob.</li>
+  <li><b>Fixed:</b> on many iPhones the song slider was squashed to a few pixels high, because Now Playing didn't quite fit. Now the picture gets a little smaller instead.</li>
+  <li><b>Mini player:</b> a tap just above or below its buttons no longer opens the big player.</li>
+  <li><b>Song lists and colours:</b> the rows are slightly taller, and the colours are a little further apart.</li>
+</ul>
+<h2 id="new126115">What's new in 1.26.1.15 BETA</h2>
 <ul>
   <li><b>A–B:</b> a new speed is heard about 10 times sooner, and a repeating part is ready sooner.</li>
   <li><b>A–B and ✂ editor:</b> open much sooner for the song that's playing when the equalizer or even volumes are on, and for a song you just edited.</li>

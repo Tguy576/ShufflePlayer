@@ -3,7 +3,7 @@
 // app in a separate "songs" cache; this file never touches them.)
 
 // Change the name when the app is updated so old copies get cleared out.
-const SHELL = 'shell-2026.12.31.3';
+const SHELL = 'shell-2027.1.1.1';
 const SHELL_FILES = ['/', '/manifest.json', '/icon.png'];
 
 self.addEventListener('install', event => {
