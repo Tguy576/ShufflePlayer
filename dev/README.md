@@ -28,6 +28,8 @@ node dev/bench/minihit.js  the mini player's tap area stays around the mini play
 node dev/bench/menu.js     the height of the ⋯ menu
 node dev/bench/abshots.js  pictures of the A–B session and editor on four phone sizes
 node dev/bench/eqlook.js   the numbers above the equalizer sliders, on five phone sizes
+node dev/bench/pressplay.js  pause, then Play while the phone misbehaves (the file doesn't open, play is refused, the silence is stopped); also the time a normal Play takes
+                           (wkpress.js: the same in the Safari-like engine, with something on port 8140 that never answers)
 node dev/bench/touch.js    the tap area of every button on every screen: at least 44 x 44 where there's room, and never over a neighbour
 node dev/bench/nearmiss.js clicks just beside small buttons, and grabbing the sliders beside the knob
 node dev/bench/rows.js     the long song list on a touch screen: right order, no gaps, the end can be reached

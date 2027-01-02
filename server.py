@@ -47,8 +47,8 @@ except ImportError:
 #  VERSION - shown in the app's Settings and on the manage page, so you can
 #  check an update worked. Bump it whenever the code changes.
 # =============================================================================
-APP_VERSION = "2027.1.1.1"   # build number: only for update checks (devices compare it), never shown
-APP_NAME = "1.26.1.16 BETA"        # the version you see: ShufflePlayer.year.update[.small update]
+APP_VERSION = "2027.1.2.1"   # build number: only for update checks (devices compare it), never shown
+APP_NAME = "1.26.1.17 BETA"        # the version you see: ShufflePlayer.year.update[.small update]
 
 # All other settings are changed in the app (iPhone: Settings) or on the
 # manage page (PC: Settings). Library settings are saved in

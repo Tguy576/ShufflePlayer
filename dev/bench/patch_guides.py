@@ -3,8 +3,15 @@ def go(f, reps):
     s=open(DEV+'/base/'+f,encoding='utf-8',newline='').read(); cr='\r\n' in s; s=s.replace('\r\n','\n')
     for a,b in reps: assert s.count(a)==1,(f,s.count(a),a[:60]); s=s.replace(a,b)
     open(APP+'/'+f,'w',encoding='utf-8',newline='').write(s.replace('\n','\r\n') if cr else s)
-go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.16 BETA is running.')])
-go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126116">What's new in 1.26.1.16 BETA</h2>
+go('UPDATE-GUIDE.html',[(' Shuffle Player 1.26.1.4 BETA is running.',' Shuffle Player 1.26.1.17 BETA is running.')])
+go('SETUP-GUIDE.html',[('<h2 id="new12614">','''<h2 id="new126117">What's new in 1.26.1.17 BETA</h2>
+<ul>
+  <li><b>Fixed: pressing Play could do nothing:</b> if the phone doesn't open the song right away, the app now notices within about 2 seconds and keeps trying in other ways. Before, it could stop after one try.</li>
+  <li><b>Pressing Play again helps:</b> if nothing is heard yet, a second press starts the song again. Before, it counted as a pause.</li>
+  <li><b>Taking out an AirPod while paused:</b> if that stops the silence that keeps the app awake, the app puts it back, so Play keeps working.</li>
+  <li><b>Playback fixes list:</b> it now also says whether the fix worked, and after how many seconds.</li>
+</ul>
+<h2 id="new126116">What's new in 1.26.1.16 BETA</h2>
 <ul>
   <li><b>Buttons are easier to hit:</b> the area you can tap is bigger around small buttons. The buttons themselves look the same, and no button takes its neighbour's taps.</li>
   <li><b>Song slider and volume:</b> you can grab them from around the knob.</li>

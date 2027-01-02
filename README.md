@@ -9,7 +9,14 @@ A music player for your own MP3s. It runs on your PC, and your iPhone downloads 
   <img src="screenshots/lyrics.jpg" width="200" alt="Lyrics that follow the song, with the lines sung so far lit up">
 </p>
 
-## New in 1.26.1.16 BETA
+## New in 1.26.1.17 BETA
+
+- **Fixed: pressing Play could do nothing:** if the phone doesn't open the song right away, the app now notices within about 2 seconds and keeps trying in other ways. Before, it could stop after one try.
+- **Pressing Play again helps:** if nothing is heard yet, a second press starts the song again. Before, it counted as a pause.
+- **Taking out an AirPod while paused:** if that stops the silence that keeps the app awake, the app puts it back, so Play keeps working.
+- **Playback fixes list:** it now also says whether the fix worked, and after how many seconds.
+
+### 1.26.1.16 BETA
 
 - **Buttons are easier to hit:** the area you can tap is bigger around small buttons. The buttons themselves look the same, and no button takes its neighbour's taps.
 - **Song slider and volume:** you can grab them from around the knob.
